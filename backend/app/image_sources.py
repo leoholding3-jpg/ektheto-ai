@@ -3,6 +3,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import httpx
+from .http_client import system_ssl_context
 
 
 COMMONS_API_URL = "https://commons.wikimedia.org/w/api.php"
@@ -91,6 +92,8 @@ async def search_commons_images(query: str, limit: int = 5) -> dict[str, Any]:
     try:
         async with httpx.AsyncClient(
             timeout=10.0,
+            verify=system_ssl_context(),
+            trust_env=False,
             headers={"Accept": "application/json", "User-Agent": COMMONS_USER_AGENT},
         ) as client:
             response = await client.get(COMMONS_API_URL, params=params)

@@ -5,8 +5,10 @@ from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
 
-import requests
+import httpx
 from PIL import Image, ImageOps, UnidentifiedImageError
+
+from .http_client import system_ssl_context
 
 API_URL = "https://api.sightengine.com/1.0/check.json"
 MAX_IMAGE_BYTES = 100 * 1024 * 1024
@@ -57,6 +59,14 @@ def validate_image(data: bytes) -> str:
 
 
 def extract_image_metadata(data: bytes) -> dict[str, str | bool | None]:
+    try:
+        return _read_image_metadata(data)
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError, TypeError, AttributeError):
+        # Broken or unusual EXIF must not discard an otherwise valid analysis.
+        return {}
+
+
+def _read_image_metadata(data: bytes) -> dict[str, str | bool | None]:
     with Image.open(BytesIO(data)) as image:
         exif = image.getexif()
         exif_ifd = exif.get_ifd(34665)
@@ -201,17 +211,21 @@ def analyze_image(
     content_type = validate_image(image_bytes)
     image_bytes, content_type = prepare_image_for_provider(image_bytes, content_type)
 
-    def send(models: str) -> requests.Response:
+    def send(models: str) -> httpx.Response:
         try:
-            return requests.post(
-                API_URL,
-                data={"models": models, "api_user": api_user, "api_secret": api_secret},
-                files={"media": ("upload", image_bytes, content_type)},
+            with httpx.Client(
                 timeout=timeout,
-            )
-        except requests.Timeout as exc:
+                verify=system_ssl_context(),
+                trust_env=False,
+            ) as client:
+                return client.post(
+                    API_URL,
+                    data={"models": models, "api_user": api_user, "api_secret": api_secret},
+                    files={"media": ("upload", image_bytes, content_type)},
+                )
+        except httpx.TimeoutException as exc:
             raise AnalysisError("timeout") from exc
-        except requests.RequestException as exc:
+        except httpx.RequestError as exc:
             raise AnalysisError("network") from exc
 
     response = send("genai,deepfake")

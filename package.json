@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@gnews-io/gnews-io-js": "^3.1.0"
+  }
+}

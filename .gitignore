@@ -23,3 +23,9 @@ build/
 coverage/
 *.log
 .DS_Store
+test_output.txt
+
+# Local investigation database and trained-model artifacts
+*.db
+model-artifacts/
+data/vision-dataset/

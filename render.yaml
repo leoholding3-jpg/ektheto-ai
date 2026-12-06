@@ -4,13 +4,13 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: alembic upgrade head && python manage.py migrate --noinput && uvicorn backend.django_project.asgi:application --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
       - key: ENVIRONMENT
         value: production
       - key: CORS_ORIGINS
-        value: http://localhost:8000,http://127.0.0.1:8000,https://ektheto.netlify.app
+        value: http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,http://127.0.0.1:5500,https://ektheto.netlify.app
       - key: SIGHTENGINE_USER
         sync: false
       - key: SIGHTENGINE_SECRET
@@ -18,4 +18,28 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
-        value: gemini-3.6-flash
+        value: gemini-3.8-flash
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-6-luna
+      - key: NEWS_CACHE_TTL
+        value: 300
+      - key: NEWS_REQUEST_TIMEOUT
+        value: 10
+      - key: NEWS_AUTO_REFRESH_INTERVAL
+        value: 900
+      - key: API_KEY_SALT
+        sync: false
+      - key: API_AUTH_REQUIRED
+        value: true
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ektheto-api.onrender.com
+      - key: DJANGO_DEBUG
+        value: false
+      - key: DATA_ENCRYPTION_KEY
+        sync: false

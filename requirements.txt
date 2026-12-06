@@ -6,3 +6,10 @@ requests
 pillow
 python-multipart
 httpx
+truststore>=0.10
+sqlalchemy
+psycopg[binary]
+numpy
+alembic
+cryptography>=42
+Django==6.1.3

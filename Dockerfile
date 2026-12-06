@@ -14,4 +14,4 @@ COPY . .
 
 EXPOSE 10000
 
-CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "10000"]
+CMD ["sh", "-c", "alembic upgrade head && python manage.py migrate --noinput && uvicorn backend.django_project.asgi:application --host 0.0.0.0 --port ${PORT:-10000}"]

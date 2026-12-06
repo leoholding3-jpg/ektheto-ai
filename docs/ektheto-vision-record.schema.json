@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ektheto.local/schemas/vision-record.schema.json",
+  "title": "Ektheto Vision training record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "file_sha256",
+    "source_group_id",
+    "label",
+    "label_confidence",
+    "source_type",
+    "usage_authorized",
+    "transformations",
+    "reviewers",
+    "split"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 80,
+      "description": "Random identifier; do not encode a person's name or file path."
+    },
+    "file_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_group_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 80,
+      "description": "Shared by an original image and all its derivatives."
+    },
+    "label": {
+      "enum": ["camera_original", "ai_generated", "ai_edited", "uncertain"]
+    },
+    "label_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "source_type": {
+      "enum": ["user_submitted", "licensed_dataset", "commissioned", "other_authorized"]
+    },
+    "usage_authorized": {
+      "type": "boolean",
+      "const": true,
+      "description": "Only authorized examples may enter a training manifest."
+    },
+    "consent_reference": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Non-personal reference to the consent/rights record."
+    },
+    "transformations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "tool", "known"],
+        "properties": {
+          "kind": {
+            "enum": ["ai_generation", "ai_edit", "retouch", "resize", "recompression", "messaging_export", "other"]
+          },
+          "tool": {"type": "string", "maxLength": 120},
+          "known": {"type": "boolean"}
+        }
+      }
+    },
+    "reviewers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reviewer_id", "label", "reviewed_at"],
+        "properties": {
+          "reviewer_id": {"type": "string", "minLength": 4, "maxLength": 80},
+          "label": {"enum": ["camera_original", "ai_generated", "ai_edited", "uncertain"]},
+          "reviewed_at": {"type": "string", "format": "date-time"},
+          "evidence_note": {"type": "string", "maxLength": 1000}
+        }
+      }
+    },
+    "split": {
+      "enum": ["train", "validation", "test", "unassigned"]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"source_type": {"const": "user_submitted"}}},
+      "then": {"required": ["consent_reference"]}
+    }
+  ]
+}

@@ -26,7 +26,8 @@ def test_health():
         response = client.get("/api/health")
 
     assert response.status_code == 200
-    assert response.json()["status"] == "ok"
+    assert response.json()["status"] in {"ok", "degraded"}
+    assert response.json()["status"] == ("ok" if response.json()["database_status"] == "ok" else "degraded")
     assert response.json()["image_analysis_configured"] is True
 
 
@@ -41,11 +42,45 @@ def test_health_reports_missing_image_analysis_configuration():
     assert response.json()["image_analysis_configured"] is False
 
 
+def test_news_source_status_distinguishes_unconfigured_from_unverified():
+    response = client.get("/api/news/sources/status")
+    assert response.status_code == 200
+    providers = {item["provider"]: item for item in response.json()["sources"]}
+    assert "gnews" not in providers
+    assert "gdelt" not in providers
+    assert {"bbc_world", "un_news_pt", "africanews", "le_monde_africa", "npr", "euronews", "google_news_rss"} == set(providers)
+    assert providers["google_news_rss"]["status"] in {"nao_verificado", "ok", "degradado", "erro"}
+
+
+def test_news_diagnostics_route_is_cached_and_does_not_contact_live_sources():
+    from backend.app import main
+
+    main._NEWS_DIAGNOSTIC_CACHE = None
+    report = {"checked_at": "2026-11-30T00:00:00+00:00", "results": [{"provider": "bbc_world", "status": "operational"}]}
+    with patch("backend.app.main.diagnosticar_fontes", new=AsyncMock(return_value=report)) as mock_diagnostic:
+        first = client.post("/api/news/diagnostics")
+        second = client.post("/api/news/diagnostics")
+    assert first.status_code == second.status_code == 200
+    assert first.json()["results"][0]["status"] == "operational"
+    assert second.json()["cache_hit"] is True
+    assert mock_diagnostic.await_count == 1
+
+
 def test_news_tool_schema_is_available():
     response = client.get("/api/news/tools")
 
     assert response.status_code == 200
     assert response.json()[0]["function"]["name"] == "pesquisar_noticias_na_hora"
+
+
+def test_production_auth_keeps_public_routes_open_and_protects_investigations():
+    with patch.object(settings, "api_auth_required", True):
+        public_response = client.get("/api/news/tools")
+        protected_response = client.get("/api/investigations")
+
+    assert public_response.status_code == 200
+    assert protected_response.status_code == 401
+    assert protected_response.json()["detail"] == "api_key_required"
 
 
 def test_request_validation_error_is_registered_once(caplog):
@@ -72,54 +107,12 @@ def test_validation_error_logs_do_not_include_submitted_values(caplog):
 
 def test_news_search_aggregates_providers_and_registers_partial_failures(caplog):
     async def fake_get(url, params=None, headers=None):
-        if url == "https://api.gdeltproject.org/api/v2/doc/doc":
-            return httpx.Response(
-                200,
-                json={
-                    "articles": [
-                        {
-                            "domain": "gdelt.example",
-                            "title": "GDELT headline",
-                            "url": "https://gdelt.example/story",
-                        }
-                    ]
-                },
-            )
-        if url == "https://newsdata.io/api/1/latest":
-            return httpx.Response(
-                200,
-                json={
-                    "results": [
-                        {
-                            "source_id": "newsdata-source",
-                            "title": "NewsData headline",
-                            "link": "https://newsdata.example/story",
-                        }
-                    ]
-                },
-            )
-        if url == "https://gnews.io/api/v4/search":
-            return httpx.Response(429, json={"errors": ["quota"]})
-        if url == "https://newsapi.org/v2/everything":
-            return httpx.Response(
-                200,
-                json={
-                    "articles": [
-                        {
-                            "source": {"name": "NewsAPI source"},
-                            "title": "NewsAPI headline",
-                            "url": "https://newsapi.example/story",
-                        }
-                    ]
-                },
-            )
-        raise AssertionError(f"Unexpected news provider URL: {url}")
+        if "africanews.com/feed" in url:
+            return httpx.Response(503, text="temporarily unavailable")
+        return httpx.Response(200, text="<rss><channel><item><title>Headline sobre Angola</title><link>https://rss.example/story</link><description>Angola tecnologia</description></item></channel></rss>")
 
     mock_get = AsyncMock(side_effect=fake_get)
     with (
-        patch.object(settings, "newsdata_api_key", "test-newsdata-key"),
-        patch.object(settings, "gnews_api_key", "test-gnews-key"),
-        patch.object(settings, "newsapi_api_key", "test-newsapi-key"),
         patch("backend.app.news.httpx.AsyncClient.get", new=mock_get),
     ):
         response = client.post(
@@ -129,41 +122,20 @@ def test_news_search_aggregates_providers_and_registers_partial_failures(caplog)
 
     assert response.status_code == 200
     providers = response.json()["provedores"]
-    assert providers["gdelt"]["artigos"][0]["titulo"] == "GDELT headline"
-    assert providers["newsdata"]["artigos"][0]["fonte"] == "newsdata-source"
-    assert providers["gnews"] == {
-        "estado": "erro",
-        "artigos": [],
-        "codigo": "limite_de_pedidos",
-    }
-    assert providers["newsapi"]["artigos"][0]["fonte"] == "NewsAPI source"
-    assert "test-newsdata-key" not in response.text
-    assert "test-gnews-key" not in response.text
-    assert "test-newsapi-key" not in response.text
+    assert set(providers) == {"euronews", "bbc_world", "un_news_pt", "africanews", "le_monde_africa", "npr", "google_news_rss"}
+    assert providers["bbc_world"]["artigos"][0]["titulo"] == "Headline sobre Angola"
+    assert providers["africanews"]["estado"] == "erro"
+    assert providers["africanews"]["codigo"] == "servico_indisponivel"
     assert "registered_bug=" in caplog.text
-    assert '"provider": "gnews"' in caplog.text
-    assert '"status": 429' in caplog.text
+    assert '"provider": "africanews"' in caplog.text
+    assert '"status": 502' in caplog.text
 
 
-def test_news_tool_execution_uses_gdelt_when_optional_keys_are_missing():
+def test_news_tool_execution_uses_public_sources_without_api_keys():
     mock_get = AsyncMock(
-        return_value=httpx.Response(
-            200,
-            json={
-                "articles": [
-                    {
-                        "domain": "gdelt.example",
-                        "title": "Technology headline",
-                        "url": "https://gdelt.example/story",
-                    }
-                ]
-            },
-        )
+        return_value=httpx.Response(200, text="<rss><channel><item><title>Technology headline</title><link>https://rss.example/story</link><description>technology</description></item></channel></rss>")
     )
     with (
-        patch.object(settings, "newsdata_api_key", ""),
-        patch.object(settings, "gnews_api_key", ""),
-        patch.object(settings, "newsapi_api_key", ""),
         patch("backend.app.news.httpx.AsyncClient.get", new=mock_get),
     ):
         response = client.post(
@@ -176,11 +148,8 @@ def test_news_tool_execution_uses_gdelt_when_optional_keys_are_missing():
 
     assert response.status_code == 200
     providers = response.json()["provedores"]
-    assert providers["gdelt"]["estado"] == "ok"
-    assert providers["newsdata"]["estado"] == "nao_configurado"
-    assert providers["gnews"]["estado"] == "nao_configurado"
-    assert providers["newsapi"]["estado"] == "nao_configurado"
-    assert mock_get.await_count == 1
+    assert all(provider["estado"] == "ok" for provider in providers.values())
+    assert len(providers) == mock_get.await_count == 7
 
 
 def test_investigation_sources_combines_text_only_image_and_news_searches():
