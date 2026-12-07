@@ -37,9 +37,31 @@ NEWS_RSS_FEEDS = {
     "africanews": ("Africanews", "https://www.africanews.com/feed/"),
     "le_monde_africa": ("Le Monde Africa", "https://www.lemonde.fr/en/le-monde-africa/rss_full.xml"),
     "npr": ("NPR News", "https://feeds.npr.org/1001/rss.xml"),
+    "elpais_es": ("EL PAÍS (Español)", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"),
 }
 
-_NEWS_CACHE: dict[tuple[str, str, int], tuple[float, dict[str, Any]]] = {}
+NEWS_RSS_FEEDS_BY_LANGUAGE = {
+    # Euronews' public RSS endpoint currently rejects server requests with HTTP 406.
+    # Keep it available for diagnostics, but do not block the Portuguese feed search on it.
+    "pt": ("un_news_pt", "africanews", "bbc_world"),
+    "en": ("bbc_world", "africanews", "le_monde_africa", "npr"),
+    "es": ("elpais_es", "africanews"),
+}
+
+TOPIC_FEED_QUERIES = {
+    "cybersecurity": {
+        "pt": "cibersegurança OR phishing OR ransomware OR fraude online OR roubo de identidade OR cibercrime OR hackathon",
+        "en": "cybersecurity OR phishing OR ransomware OR online fraud OR identity theft OR cybercrime OR hackathon",
+        "es": "ciberseguridad OR phishing OR ransomware OR fraude online OR robo de identidad OR ciberdelito OR hackathon",
+    },
+    "hackathons": {
+        "pt": "hackathon OR hackathons OR maratona de programação OR competição de programação",
+        "en": "hackathon OR hackathons OR coding competition OR programming competition",
+        "es": "hackathon OR hackathons OR maratón de programación OR concurso de programación",
+    },
+}
+
+_NEWS_CACHE: dict[tuple[str, str, str, int], tuple[float, dict[str, Any]]] = {}
 _PROVIDER_HEALTH: dict[str, dict[str, Any]] = {}
 logger = logging.getLogger("ektheto.news")
 
@@ -64,11 +86,17 @@ NEWS_TOOLS_SCHEMA = [
                         "default": "ao",
                         "description": "Pais da pesquisa: Angola, Brasil, Portugal ou World.",
                     },
+                    "idioma": {
+                        "type": "string",
+                        "enum": ["pt", "en", "es"],
+                        "default": "pt",
+                        "description": "Idioma das fontes e da edição de notícias.",
+                    },
                     "limite": {
                         "type": "integer",
                         "minimum": 1,
-                        "maximum": 5,
-                        "default": 5,
+                        "maximum": 30,
+                        "default": 15,
                         "description": "Número máximo de artigos por fonte.",
                     },
                 },
@@ -80,7 +108,7 @@ NEWS_TOOLS_SCHEMA = [
 ]
 
 
-def summarize_headlines_without_model(tema: str, articles: list[dict[str, str | None]]) -> dict[str, Any]:
+def summarize_headlines_without_model(tema: str, articles: list[dict[str, str | None]], idioma: str = "pt") -> dict[str, Any]:
     """Return a transparent, extractive fallback when the language model is unavailable."""
     stop_words = {
         "para", "sobre", "entre", "pela", "pelas", "pelo", "pelos", "como", "mais", "menos",
@@ -108,14 +136,32 @@ def summarize_headlines_without_model(tema: str, articles: list[dict[str, str | 
             "identificar temas recorrentes com confiança."
         )
         signals = []
+    locale = idioma if idioma in {"pt", "en", "es"} else "pt"
+    if locale == "en":
+        summary = (f'The search "{tema[:120]}" found {len(articles)} headline(s) from {len(sources)} source(s). '
+                   + ", ".join(f"{term} ({terms[term]} headlines)" for term in top_terms[:4])
+                   + ". This is only an automated reading of the available headlines.") if top_terms else f'The search "{tema[:120]}" found {len(articles)} headline(s), but they do not provide enough evidence to identify recurring topics confidently.'
+        signals = [f'"{term}" appears in {count} headline(s).' for term, count in terms.most_common(5)]
+        gaps = ["Read the full reports and the evidence they present.", "Check the claim against independent sources."]
+        limitations = "Local fallback based only on headlines and source names; it is not an AI answer or a fact check."
+    elif locale == "es":
+        summary = (f'La búsqueda "{tema[:120]}" encontró {len(articles)} titular(es) de {len(sources)} fuente(s). '
+                   + ", ".join(f"{term} ({terms[term]} titulares)" for term in top_terms[:4])
+                   + ". Es solo una lectura automática de los titulares disponibles.") if top_terms else f'La búsqueda "{tema[:120]}" encontró {len(articles)} titular(es), pero no hay información suficiente para identificar temas recurrentes con confianza.'
+        signals = [f'"{term}" aparece en {count} titular(es).' for term, count in terms.most_common(5)]
+        gaps = ["Leer las noticias completas y las pruebas que presentan.", "Contrastar la afirmación con fuentes independientes."]
+        limitations = "Resumen local basado solo en titulares y fuentes; no es una respuesta de IA ni una verificación de hechos."
+    else:
+        gaps = [
+            "Ler o conteúdo integral e as provas apresentadas por cada publicação.",
+            "Confirmar a afirmação da pesquisa com fontes independentes.",
+        ]
+        limitations = "Resumo local baseado apenas em títulos e fontes; não é uma resposta de IA nem uma verificação dos factos."
     return {
         "sintese": summary[:1200],
         "sinais": signals,
-        "lacunas": [
-            "Ler o conteúdo integral e as provas apresentadas por cada publicação.",
-            "Confirmar a afirmação da pesquisa com fontes independentes.",
-        ],
-        "limitacoes": "Resumo local de contingência, baseado apenas em títulos e nomes das fontes; não é uma resposta gerada por IA nem uma verificação dos factos.",
+        "lacunas": gaps,
+        "limitacoes": limitations,
     }
 
 
@@ -478,11 +524,12 @@ async def buscar_rss(
     if root.tag.rsplit("}", 1)[-1].casefold() not in {"rss", "rdf", "feed"}:
         return _provider_result("erro", code="rss_invalido")
 
-    stop_words = {"latest", "noticias", "notícias", "sobre", "para", "com", "the", "and", "or", "angola", "brasil", "portugal", "de", "do", "da", "em", "no", "na", "os", "as", "e", "a", "o", "ou", "por"}
-    query_words = set() if tema.strip().casefold() == "latest" else {
-        word.casefold() for word in re.findall(r"[\wÀ-ÿ]{2,}", tema)
-        if word.casefold() not in stop_words
-    }
+    stop_words = {"latest", "noticias", "notÃcias", "sobre", "para", "com", "the", "and", "or", "angola", "brasil", "portugal", "de", "do", "da", "em", "no", "na", "os", "as", "e", "a", "o", "ou", "por"}
+    query_groups = [] if tema.strip().casefold() == "latest" else [
+        {word.casefold() for word in re.findall(r"[\wÀ-ÿ]{2,}", group) if word.casefold() not in stop_words}
+        for group in re.split(r"\s+OR\s+", tema, flags=re.IGNORECASE)
+    ]
+    query_groups = [group for group in query_groups if group]
     items: list[tuple[float, dict[str, str]]] = []
     for item in root.findall(".//item")[:100]:
         title = _clean_rss_text(item.findtext("title") or "")
@@ -494,9 +541,9 @@ async def buscar_rss(
             continue
         description = _clean_rss_text(item.findtext("description") or "")
         searchable = f"{title} {description}".casefold()
-        if query_words and not any(
-            re.search(rf"(?<!\w){re.escape(word)}(?!\w)", searchable)
-            for word in query_words
+        if query_groups and not any(
+            any(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", searchable) for word in group)
+            for group in query_groups
         ):
             continue
         published_at = (item.findtext("pubDate") or "").strip()
@@ -546,18 +593,38 @@ async def buscar_google_news_rss(
     tema: str,
     pais: str,
     limite: int,
+    idioma: str = "pt",
 ) -> dict[str, Any]:
-    editions = {
-        "ao": ("AO", "AO:pt-PT", "Angola"),
-        "br": ("BR", "BR:pt-BR", "Brasil"),
-        "pt": ("PT", "PT:pt-PT", "Portugal"),
-        "world": ("US", "US:en", "World"),
+    for topic, localized_query in TOPIC_FEED_QUERIES.items():
+        if topic in tema.casefold():
+            tema = localized_query[idioma if idioma in localized_query else "pt"]
+            break
+    localized_countries = {
+        "pt": {"ao": "Angola", "br": "Brasil", "pt": "Portugal", "world": "Mundo"},
+        "en": {"ao": "Angola", "br": "Brazil", "pt": "Portugal", "world": "World"},
+        "es": {"ao": "Angola", "br": "Brasil", "pt": "Portugal", "world": "Mundo"},
     }
-    gl, ceid, country_name = editions.get(pais, editions["ao"])
-    language = "en-US" if pais == "world" else "pt-PT"
+    editions = {
+        "pt": {"ao": ("AO", "AO:pt-PT", "pt-PT"), "br": ("BR", "BR:pt-BR", "pt-BR"), "pt": ("PT", "PT:pt-PT", "pt-PT"), "world": ("PT", "PT:pt-PT", "pt-PT")},
+        "en": {"ao": ("AO", "AO:en", "en-AO"), "br": ("BR", "BR:en", "en-BR"), "pt": ("PT", "PT:en", "en-PT"), "world": ("US", "US:en", "en-US")},
+        "es": {"ao": ("AO", "AO:es", "es-AO"), "br": ("BR", "BR:es", "es-BR"), "pt": ("PT", "PT:es", "es-PT"), "world": ("ES", "ES:es", "es-ES")},
+    }
+    language_key = idioma if idioma in editions else "pt"
+    gl, ceid, locale = editions[language_key].get(pais, editions[language_key]["ao"])
+    country_name = localized_countries[language_key].get(pais, "Angola")
     query = country_name if tema.strip().casefold() == "latest" else f"{tema} {country_name}"
-    url = f"{GOOGLE_NEWS_RSS_URL}?{urlencode({'q': query, 'hl': language, 'gl': gl, 'ceid': ceid})}"
-    return await buscar_rss(client, "google_news_rss", url, tema, limite)
+    url = f"{GOOGLE_NEWS_RSS_URL}?{urlencode({'q': query, 'hl': locale, 'gl': gl, 'ceid': ceid})}"
+    result = await buscar_rss(client, "google_news_rss", url, tema, limite)
+    if result.get("estado") == "ok" and not result.get("artigos"):
+        # Google News sometimes throttles searches or returns an empty regional
+        # result. Keep the exact query first, then fall back to its local topic
+        # feed so the page can still offer current, attributed headlines.
+        fallback_url = f"{GOOGLE_NEWS_RSS_URL}?{urlencode({'q': country_name, 'hl': locale, 'gl': gl, 'ceid': ceid})}"
+        fallback = await buscar_rss(client, "google_news_rss", fallback_url, "latest", limite)
+        if fallback.get("artigos"):
+            fallback["query_fallback"] = country_name
+            return fallback
+    return result
 
 
 async def _run_provider(name: str, semaphore: asyncio.Semaphore, provider_call, *args) -> dict[str, Any]:
@@ -625,9 +692,17 @@ async def pesquisar_noticias_na_hora(
     newsapi_api_key: str,
     force_refresh: bool = False,
     config: Any = None,
+    idioma: str = "pt",
 ) -> dict[str, Any]:
     settings = config or get_settings()
-    cache_key = (" ".join(tema.split()).casefold(), pais, limite)
+    idioma = idioma if idioma in NEWS_RSS_FEEDS_BY_LANGUAGE else "pt"
+    search_term = tema
+    for topic, queries in TOPIC_FEED_QUERIES.items():
+        if topic in tema.casefold():
+            search_term = queries[idioma]
+            break
+    tema = search_term
+    cache_key = (" ".join(tema.split()).casefold(), pais, idioma, limite)
     now = time.time()
     cached = _NEWS_CACHE.get(cache_key)
     if cached and not force_refresh and now - cached[0] <= max(0, settings.news_cache_ttl):
@@ -642,17 +717,20 @@ async def pesquisar_noticias_na_hora(
         "Accept": "application/json, application/rss+xml, application/xml, text/xml",
         "User-Agent": "Mozilla/5.0 (compatible; EKTHETO-News/1.0; +https://ektheto.app)",
     }) as client:
-        feed_names = [*NEWS_RSS_FEEDS, "google_news_rss"]
+        # Combine language-matched publishers with the selected Google News market.
+        selected_feeds = NEWS_RSS_FEEDS_BY_LANGUAGE[idioma]
+        feed_names = [*selected_feeds, "google_news_rss"]
         feed_results = await asyncio.gather(*(
             [
                 _run_provider(provider, semaphore, buscar_rss, client, provider, NEWS_RSS_FEEDS[provider][1], tema, limite)
-                for provider in NEWS_RSS_FEEDS
+                for provider in selected_feeds
             ]
-            + [_run_provider("google_news_rss", semaphore, buscar_google_news_rss, client, tema, pais, limite)]
+            + [_run_provider("google_news_rss", semaphore, buscar_google_news_rss, client, tema, pais, limite, idioma)]
         ))
     result = {
         "tema": tema,
         "pais": pais,
+        "idioma": idioma,
         "provedores": dict(zip(feed_names, feed_results)),
         "cache": {"hit": False},
     }
@@ -810,4 +888,5 @@ async def execute_news_tool(
         gnews_api_key,
         newsapi_api_key,
         config=config,
+        idioma=request.idioma,
     )

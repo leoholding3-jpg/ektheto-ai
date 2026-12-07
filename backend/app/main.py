@@ -490,6 +490,7 @@ async def news_search(payload: NewsSearchRequest, request: Request):
         settings.newsapi_api_key,
         payload.force_refresh,
         settings,
+        payload.idioma,
     )
     await _record_news_provider_errors(request, result)
     return result
@@ -523,14 +524,9 @@ async def news_insights(payload: NewsInsightRequest, request: Request):
         provider_name = "openai" if settings.openai_api_key.strip() else "gemini"
         await record_bug(method=request.method, path=request.url.path, status=exc.status_code,
                          detail={"provider": provider_name, "error": exc.detail}, request_id=_request_id(request))
-        if exc.detail not in {
-            "gemini_timeout", "gemini_unavailable", "gemini_upstream_error",
-            "openai_timeout", "openai_unavailable", "openai_upstream_error",
-        }:
-            raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
         insight = summarize_headlines_without_model(payload.tema, articles)
         provider = "EKTHETO - resumo local de contingencia"
-        note = "O modelo de IA nao respondeu dentro do prazo. Esta sintese usa regras locais e descreve apenas os titulos recebidos."
+        note = f"O fornecedor {provider_name} não gerou uma resposta ({exc.detail}). Esta síntese local usa apenas os títulos recebidos e não é uma resposta de IA."
     response_payload = {
         "tema": payload.tema,
         "insight": insight,

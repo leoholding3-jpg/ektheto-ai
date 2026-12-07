@@ -1667,6 +1667,7 @@ async function analyzeCurrentNews(button) {
     const response = await fetch(apiUrl("/api/news/insights"), {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tema: payload.tema, idioma: SEARCH_LANGUAGE_CODES[getLanguage()] || "pt", artigos: unique.map((article) => ({ titulo: article.titulo, fonte: article.fonte, data_publicacao: article.data_publicacao || null })) }),
+      signal: AbortSignal.timeout(30000),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.detail || "news_insight_error");

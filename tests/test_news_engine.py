@@ -179,8 +179,8 @@ def test_news_search_cache_and_stale_fallback_keep_real_articles():
 
     assert len(calls) == calls_after_first
     assert second["cache"]["hit"] is True
-    assert set(first["provedores"]) == {*news.NEWS_RSS_FEEDS, "google_news_rss"}
-    assert first["provedores"]["euronews"]["quantidade_artigos"] == 1
+    assert set(first["provedores"]) == {*news.NEWS_RSS_FEEDS_BY_LANGUAGE["pt"], "google_news_rss"}
+    assert first["provedores"]["un_news_pt"]["quantidade_artigos"] == 1
     assert first["provedores"]["bbc_world"]["estado"] == "ok"
     assert len(first["artigos"]) == 1
 

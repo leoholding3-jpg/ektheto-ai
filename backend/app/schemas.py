@@ -7,7 +7,8 @@ class NewsSearchRequest(BaseModel):
 
     tema: str = Field(min_length=2, max_length=200)
     pais: Literal["ao", "br", "pt", "world"] = "ao"
-    limite: int = Field(default=5, ge=1, le=5)
+    idioma: Literal["pt", "en", "es"] = "pt"
+    limite: int = Field(default=15, ge=1, le=30)
     force_refresh: bool = False
 
 
@@ -23,6 +24,7 @@ class NewsInsightRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     tema: str = Field(min_length=2, max_length=200)
+    idioma: Literal["pt", "en", "es"] = "pt"
     artigos: list[NewsHeadline] = Field(min_length=1, max_length=15)
 
 
