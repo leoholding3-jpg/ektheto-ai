@@ -60,6 +60,11 @@ def _database_config():
             name = unquote(path)
         else:
             name = str((BASE_DIR / path.lstrip("/")).resolve()) if not Path(path).is_absolute() else path
+        if os.getenv("RENDER_EXTERNAL_HOSTNAME") and name != ":memory:":
+            # Render's application directory is read-only; keep SQLite in the
+            # writable temporary filesystem when no managed PostgreSQL is set.
+            name = os.path.join(os.getenv("RENDER_SQLITE_DIR", "/tmp/ektheto"), "ektheto.db")
+            Path(name).parent.mkdir(parents=True, exist_ok=True)
         return {"ENGINE": "django.db.backends.sqlite3", "NAME": name}
     if parsed.scheme not in {"postgres", "postgresql", "postgresql+psycopg"}:
         raise RuntimeError("DATABASE_URL must use SQLite or PostgreSQL")
@@ -79,6 +84,12 @@ def _database_config():
 
 def sqlalchemy_database_url():
     url = os.getenv("DATABASE_URL", "sqlite:///./ektheto.db")
+    if os.getenv("RENDER_EXTERNAL_HOSTNAME") and url.startswith("sqlite"):
+        sqlite_dir = os.getenv("RENDER_SQLITE_DIR", "/tmp/ektheto")
+        Path(sqlite_dir).mkdir(parents=True, exist_ok=True)
+        if Path(sqlite_dir).is_absolute():
+            return "sqlite:////" + sqlite_dir.strip("/") + "/ektheto.db"
+        return f"sqlite:///{Path(sqlite_dir, 'ektheto.db').resolve().as_posix()}"
     parsed = urlparse(url)
     if parsed.scheme == "postgresql+psycopg":
         return url

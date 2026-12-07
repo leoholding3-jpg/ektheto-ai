@@ -108,8 +108,10 @@ class DailyBrief(models.Model):
     briefing_date = models.DateField(unique=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.DRAFT, db_index=True)
     critical_alert = EncryptedTextField(max_length=2000, blank=True)
-    market_signals = models.JSONField(default=list)
-    actionable_opportunity = models.JSONField(default=dict)
+    # Text JSON keeps the optional intelligence module compatible with SQLite
+    # on low-cost deployments while preserving structured API responses.
+    market_signals = models.TextField(default="[]")
+    actionable_opportunity = models.TextField(default="{}")
     limitations = EncryptedTextField(max_length=1200, blank=True)
     generation_model = models.CharField(max_length=120, blank=True)
     source_count = models.PositiveIntegerField(default=0)

@@ -9,7 +9,11 @@ class Settings(BaseSettings):
     app_version: str = "1.4.0"
     environment: str = "development"
     cors_origins: str = "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,http://127.0.0.1:5500"
-    database_url: str = os.getenv("DATABASE_URL", "sqlite:///./ektheto.db")
+    database_url: str = os.getenv(
+        "DATABASE_URL",
+        "sqlite:////" + os.getenv("RENDER_SQLITE_DIR", "/tmp/ektheto").strip("/") + "/ektheto.db"
+        if os.getenv("RENDER_EXTERNAL_HOSTNAME") else "sqlite:///./ektheto.db",
+    )
     founder_name: str = "Leopoldino Pinto Alfredo"
     model_artifacts_dir: str = "model-artifacts"
     api_auth_required: bool = False
@@ -17,6 +21,8 @@ class Settings(BaseSettings):
     data_encryption_key: str = ""
     sightengine_user: str = ""
     sightengine_secret: str = ""
+    local_media_mode: str = "auto"
+    ektheto_model_cache: str = ""
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
     openai_api_key: str = ""
@@ -26,7 +32,7 @@ class Settings(BaseSettings):
     newsapi_api_key: str = ""
     news_cache_ttl: int = 300
     news_request_timeout: float = 10.0
-    news_auto_refresh_interval: int = 900
+    news_auto_refresh_interval: int = 600
     news_concurrency: int = 5
 
     model_config = SettingsConfigDict(

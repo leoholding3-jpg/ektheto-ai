@@ -2,6 +2,8 @@ from datetime import timedelta
 from urllib.parse import urlparse
 
 from django.http import JsonResponse
+import json
+
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
@@ -25,8 +27,8 @@ def latest_brief(request):
         "id": str(brief.id),
         "data": brief.briefing_date.isoformat(),
         "alerta_critico": brief.critical_alert,
-        "sinais_de_mercado": brief.market_signals,
-        "oportunidade_acionavel": brief.actionable_opportunity,
+        "sinais_de_mercado": json.loads(brief.market_signals or "[]"),
+        "oportunidade_acionavel": json.loads(brief.actionable_opportunity or "{}"),
         "limitacoes": brief.limitations,
         "modelo": brief.generation_model,
         "fontes": brief.source_count,
