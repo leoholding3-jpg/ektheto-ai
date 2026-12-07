@@ -817,15 +817,9 @@ function showApp(route = "analisar") {
 }
 
 document.querySelector("[data-onboarding='1']").addEventListener("click", () => {
-  // Re-entering the presentation is an explicit request to see the guide again.
-  safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "");
-  showSlide(0);
-});
-document.querySelector("[data-open-tutorial]").addEventListener("click", () => showApp("tutorial"));
-document.querySelector("[data-enter-news]").addEventListener("click", () => {
   safeStorageSet(sessionStorage, "ektheto-onboarded-deepfake-v7", "true");
   safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "seen");
-  showApp("noticias");
+  showApp("analisar");
 });
 document.querySelector("#onboarding-skip").addEventListener("click", () => {
   safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "");
@@ -2127,7 +2121,8 @@ function renderPage(route) {
 function applyTranslations() {
   const locale = getLanguage();
   document.documentElement.lang = locale === "English" ? "en" : locale === "Español" ? "es" : "pt";
-  document.querySelector("#cover-language").value = locale;
+  const coverLanguage = document.querySelector("#cover-language");
+  if (coverLanguage) coverLanguage.value = locale;
   const dictionary = translations[locale];
   translateSubtree(document.body, dictionary);
 }
@@ -2170,7 +2165,7 @@ window.addEventListener("storage", (event) => {
   if (event.key === LANGUAGE_KEY) applyTranslations();
 });
 
-document.querySelector("#cover-language").addEventListener("change", (event) => {
+document.querySelector("#cover-language")?.addEventListener("change", (event) => {
   safeStorageSet(localStorage, LANGUAGE_KEY, event.currentTarget.value);
   applyTranslations();
   if (!onboarding.hidden) showSlide(slideIndex);
