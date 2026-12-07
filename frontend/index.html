@@ -7,7 +7,7 @@
     <meta name="description" content="Ektheto — investiga cada detalhe." />
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" href="/assets/icon-192.png" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=20261207-25" />
     <title>Ektheto</title>
   </head>
   <body>
@@ -27,8 +27,10 @@
           </select>
         </div>
         <img class="cover-art" src="/assets/zip-cover-art.jpg" alt="" />
-        <p>Detetar deepfakes em imagens, video e audio. Verificar o contexto com fontes.</p>
+        <div class="cover-mascot" aria-hidden="true"><img src="/assets/ektheto-mascot-angola.png" alt="" fetchpriority="high" /><span class="cover-mascot-message">A Té está pronta para ajudar-te a verificar.</span></div>
+        <p>Detetar sinais de IA em imagens e verificar o contexto com fontes. Áudio e vídeo abrirão brevemente.</p>
         <button class="primary-button" type="button" data-onboarding="1">Entrar na EKTHETO</button>
+        <button class="onboarding-skip" type="button" data-open-tutorial>Ver tutorial</button>
         <button class="onboarding-skip" type="button" data-enter-news>Ver noticias sem tutorial</button>
       </section>
 
@@ -40,7 +42,7 @@
         <div class="page-dots" aria-label="Passos de apresentação">
           <span></span><span></span><span></span>
         </div>
-        <button class="primary-button" id="onboarding-next" type="button">Seguinte</button>
+        <div class="onboarding-controls"><button class="secondary-button" id="onboarding-back" type="button" disabled>Recuar</button><button class="primary-button" id="onboarding-next" type="button">Seguinte</button></div>
         <button class="onboarding-skip" id="onboarding-skip" type="button">Ignorar apresentacao e abrir verificador</button>
       </section>
 
@@ -58,6 +60,6 @@
       </section>
     </main>
     <script src="/config.js" defer></script>
-    <script src="/app.js" defer></script>
+    <script src="/app.js?v=20261207-25" defer></script>
   </body>
 </html>

@@ -15,7 +15,7 @@ const slides = [
   {
     image: "/assets/zip-slide-investigate.jpg",
     title: "Começa por verificar deepfakes",
-    copy: "Analisa imagens, vídeos e áudio. A EKTHETO separa sinais de manipulação facial, geração por IA e voz sintética.",
+    copy: "Analisa imagens para procurar sinais de conteúdo gerado por IA. A verificação de áudio e vídeo abrirá brevemente.",
   },
   {
     image: "/assets/zip-slide-verify.jpg",
@@ -37,6 +37,7 @@ const toolIcons = {
   negocio: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="27" rx="4"/><path d="M6 20h36M14 12V8h20v4m-18 15h8"/><circle cx="34" cy="30" r="3"/></svg>',
   ajuda: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M19 18a5 5 0 1 1 8 4c-3 2-3 3-3 6m0 6h.1"/></svg>',
   sobre: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43a19 19 0 1 0-9-2L7 44l3-9"/><path d="M24 21v12m0-19h.1"/></svg>',
+  tutorial: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 9h22a6 6 0 0 1 6 6v25H14a6 6 0 0 1-6-6z"/><path d="M14 16h15M14 22h15M14 28h11m11 12V15a6 6 0 0 1 6-6"/></svg>',
   definicoes: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="7"/><path d="m20 4-1 5-4 2-4-2-5 6 3 4v5l-4 3 3 7 5-1 4 3 1 5h8l1-5 4-3 5 1 3-7-4-3v-5l3-4-5-6-4 2-4-2-1-5z"/></svg>',
 };
 
@@ -48,6 +49,7 @@ const tools = [
   ["negocio", "EKTHETO Pro"],
   ["ajuda", "Ajuda"],
   ["sobre", "Sobre"],
+  ["tutorial", "Tutorial"],
   ["definicoes", "Definições"],
 ];
 
@@ -64,6 +66,24 @@ const translations = {
     "As tuas verificações ficam organizadas e só nesta sessão. Sem login, sem conta, sem guardar fora.": "Your checks stay organized in this session only. No login, no account, nothing stored outside it.",
     "Investigar com cuidado. Verificar com fontes.": "Investigate carefully. Verify with sources.",
     "Analisar imagem": "Analyze image",    "Escolhe uma imagem para verificar se tem sinais de IA.": "Choose an image to check for AI signals.",
+    "Analisa imagem, video, audio ou uma ligacao direta. O modo local procura sinais de geração por IA e voz sintetica; não confirma manipulação facial.": "Analyze an image, video, audio, or direct link. Local mode looks for AI image-generation and synthetic-voice signals; it does not confirm facial manipulation.",
+    "O detetor local está desativado porque ainda não tem hashes verificados para os pesos de áudio.": "The local detector is disabled because verified checksums for the audio weights are not configured.",
+    "O servidor não consegue ler os ficheiros do detetor local.": "The server cannot read the local detector files.",
+    "Analisa imagens, vídeos e áudio. O modo local procura sinais de geração por IA e voz sintética; não confirma manipulação facial.": "Analyze images, video, and audio. Local mode looks for AI image-generation and synthetic-voice signals; it does not confirm facial manipulation.",
+    "Analisa imagens para procurar sinais de conteúdo gerado por IA. A verificação de áudio e vídeo abrirá brevemente.": "Check images for signs of AI-generated content. Audio and video checks are coming soon.",
+    "Detetar sinais de IA em imagens e verificar o contexto com fontes. Áudio e vídeo abrirão brevemente.": "Check images for signs of AI and verify context with sources. Audio and video checks are coming soon.",
+    "Analisa imagens ou uma ligação direta. A verificação de áudio e vídeo abrirá brevemente. As pontuações são sinais, não provas.": "Check images or a direct link. Audio and video checks are coming soon. Scores are signals, not proof.",
+    "Verificação de imagem": "Image check",
+    "Escolhe uma imagem ou ligação. As pontuações são sinais, não provas. Áudio e vídeo abrirão brevemente.": "Choose an image or link. Scores are signals, not proof. Audio and video checks are coming soon.",
+    "A página inicial da EKTHETO procura sinais de conteúdo gerado por IA em imagens. A verificação de áudio e vídeo abrirá brevemente.": "EKTHETO checks images for signs of AI-generated content. Audio and video checks are coming soon.",
+    "Verificador de imagens": "Image checker",
+    "1 · Verificador de imagens": "1 · Image checker",
+    "Este é o ponto de partida da EKTHETO. A verificação de imagem procura sinais de conteúdo gerado por IA. Áudio e vídeo abrirão brevemente.": "This is EKTHETO's starting point. Image checks look for signs of AI-generated content. Audio and video checks are coming soon.",
+    "Deteccao local experimental por amostragem de frames": "Experimental local detection by frame sampling",
+    "Analisa alguns frames no servidor EKTHETO para procurar sinais visuais de geração por IA. Não deteta manipulação facial nem analisa áudio.": "Analyzes a few frames on EKTHETO's server for visual signs of AI generation. It does not detect facial manipulation or analyze audio.",
+    "O modo local procura sinais experimentais de geração por IA; não deteta manipulação facial. A imagem é enviada ao servidor EKTHETO para esta verificação.": "Local mode looks for experimental signs of AI generation; it does not detect facial manipulation. The image is sent to EKTHETO's server for this check.",
+    "Aqui escolhes a imagem para analisar. Termina primeiro este guia; depois seleciona o ficheiro para procurar sinais experimentais de geração por IA. O modo local não deteta manipulação facial.": "Choose an image here. Finish this guide first, then select a file to look for experimental signs of AI generation. Local mode does not detect facial manipulation.",
+    "A EKTHETO analisa frames amostrados para procurar sinais de imagem gerada por IA. Não deteta manipulação facial nem áudio; alterações breves podem passar despercebidas.": "EKTHETO analyzes sampled frames for signs of AI-generated imagery. It does not detect facial manipulation or audio; brief alterations may be missed.",
     "Indicador do modelo": "Model indicator",
     "Sinais de geração por IA": "AI generation signals",
     "Sinais de manipulação facial": "Facial manipulation signals",
@@ -75,6 +95,10 @@ const translations = {
     "Indicadores de geradores": "Generator indicators",
     "Sem pontuação disponível": "No score available",
     "Analisar áudio": "Analyze audio",
+    "Verificar áudio": "Check audio",
+    "Verificar vídeo": "Check video",
+    "Em breve": "Coming soon",
+    "Atualmente indisponível, abrirá brevemente.": "Currently unavailable. Coming soon.",
     "A transcrição ajuda a verificar o que foi dito; não deteta voz sintética.": "Transcription helps check what was said; it does not detect synthetic voice.",
     "Análise de voz sintética indisponível": "Synthetic voice analysis unavailable",
     "O que este resultado significa": "What this result means",
@@ -85,6 +109,14 @@ const translations = {
     "Análise complementar com Gemini (opcional)": "Additional Gemini analysis (optional)",
     "Se selecionares, a imagem também será enviada ao Google para análise complementar.": "If selected, the image will also be sent to Google for additional analysis.",
     "Análise complementar do Gemini": "Gemini additional analysis",
+    "Modo escuro": "Dark mode",
+    "Modo claro": "Light mode",
+    "Ver tutorial": "View tutorial",
+    "Tema": "Theme",
+    "Escolhe entre preto e branco.": "Choose between black and white.",
+    "Branco": "White",
+    "Preto": "Black",
+    "Tema da aplicação": "Application theme",
     "Descrição visual": "Visual description",
     "Texto visível": "Visible text",
     "Pistas observadas": "Observed clues",
@@ -101,10 +133,12 @@ const translations = {
     "Gemini devolveu uma resposta inválida.": "Gemini returned an invalid response.",
     "Não foi possível concluir a análise complementar.": "The additional analysis could not be completed.",
     "JPG, JPEG, PNG, WEBP ou BMP · Até 100 MB · 50 MP": "JPG, JPEG, PNG, WEBP or BMP · Up to 100 MB · 50 MP",
-    "A Ektheto não guarda a imagem. A análise principal envia-a ao Sightengine; o Gemini só a recebe se selecionares a opção.": "Ektheto does not store the image. The primary check sends it to Sightengine; Gemini receives it only if you opt in.",
+    "A análise principal usa um modelo local quando disponível. Sightengine só recebe a imagem se esse modo for selecionado; Gemini é sempre opcional.": "Local mode uses an experimental image-generation detector and reports an error when unavailable. It does not detect facial manipulation. Sightengine receives the image only if that mode is selected; Gemini is always optional.",
+    "Deteção local experimental: o servidor precisa do runtime e de pesos com integridade verificada.": "Experimental local detection: the server needs the runtime and integrity-verified model weights.",
     "Passo": "Step",
     "de": "of",
     "Recuar": "Back",
+    "Voltar": "Back",
     "Seguir": "Next",
     "Pular tutorial": "Skip tutorial",
     "Concluir": "Finish",
@@ -261,7 +295,7 @@ const translations = {
     "O resultado é uma estimativa do modelo e não prova autenticidade.": "The result is a model estimate and does not prove authenticity.",
     "O serviço de análise ainda não está ligado. O backend Render precisa de ser publicado e configurado.": "The analysis service is not connected yet. The Render backend must be deployed and configured.",
     "O servidor de análise não respondeu corretamente. Verifica se o backend Render está ativo.": "The analysis server returned an unexpected response. Check that the Render backend is running.",
-    "Não foi possível contactar o serviço de análise. Verifica a ligação e tenta novamente.": "Could not reach the analysis service. Check your connection and try again.",
+    "Não foi possível concluir. Tenta novamente.": "Could not complete this request. Try again.",
     "A análise ainda não está configurada neste servidor.": "Image analysis is not configured on this server yet.",
     "O serviço de análise rejeitou as credenciais.": "The analysis service rejected its credentials.",
     "O serviço de análise rejeitou o pedido.": "The analysis service rejected the request.",
@@ -274,6 +308,50 @@ const translations = {
     "Este formato de imagem não é suportado.": "This image format is not supported.",
     "Não foi possível validar a imagem. Experimenta outro ficheiro.": "Could not validate the image. Try another file.",
     "Não foi possível concluir a análise. Tenta novamente.": "Could not complete the analysis. Try again.",
+    "Explorar sem a apresenta\u00e7\u00e3o": "Explore without the introduction",
+    "Saltar e abrir a app": "Skip and open the app",
+    "\u00daltimas": "Latest",
+    "\u00daltimas not\u00edcias": "Latest news",
+    "Not\u00edcias, alertas e v\u00eddeos": "News, alerts, and videos",
+    "Pesquisar not\u00edcias": "Search news",
+    "Pesquisar": "Search",
+    "Pa\u00eds": "Country",
+    "Internacional": "International",
+    "\u00c1frica": "Africa",
+    "Not\u00edcias UE": "EU news",
+    "Ciberseguran\u00e7a": "Cybersecurity",
+    "Fraudes e deepfakes": "Scams and deepfakes",
+    "Desinforma\u00e7\u00e3o": "Disinformation",
+    "Neg\u00f3cios": "Business",
+    "Tecnologia e IA": "Technology and AI",
+    "Radar de seguran\u00e7a digital": "Digital security radar",
+    "NOT\u00cdCIA / ": "NEWS / ",
+    "Not\u00edcias atuais de fontes p\u00fablicas. Abre a fonte original para confirmar cada informa\u00e7\u00e3o.": "Current headlines from public sources. Open the original source to confirm each item.",
+    "A aguardar fontes": "Waiting for sources",
+    "Mais recentes": "Latest",
+    "Tecnologia qu\u00e2ntica": "Quantum technology",
+    "Hackathons": "Hackathons",
+    "A carregar not\u00edcias de fontes p\u00fablicas...": "Loading headlines from public sources...",
+    "Sem manchetes correspondentes nas fontes consultadas. Experimenta outra categoria ou pesquisa.": "No matching headlines in the sources checked. Try another category or search.",
+    "Este radar n\u00e3o declara alertas verificados pela EKTHETO. S\u00e3o manchetes de terceiros; avalia a fonte, a data e o contexto antes de agir.": "This radar does not present alerts as verified by Ektheto. These are third-party headlines; check the source, date, and context before acting.",
+    "Abrir fonte original": "Open original source",
+    "Sa\u00fade": "Health",
+    "Cultura": "Culture",
+    "Ambiente": "Environment",
+    "Mais": "More",
+    "Atividade": "Activity",
+    "V\u00eddeos": "Videos",
+    "Verificar uma imagem": "Check an image",
+    "Tutorial EKTHETO": "Ektheto tutorial",
+    "Tutorial": "Tutorial",
+    "Brasil": "Brazil",
+    "Atualizar": "Refresh",
+    "Detetar deepfakes em imagens, v\u00eddeo e \u00e1udio. Verificar o contexto com fontes.": "Check images, video, and audio for deepfake signals. Verify context with sources.",
+    "Aprende a utilizar as ferramentas da EKTHETO no tutorial guiado.": "Learn how to use Ektheto's tools in the guided tutorial.",
+    "Explorar sem tutorial": "Explore without the tutorial",
+    "Antes de partilhares, verifica.": "Before you share, check.",
+    "Descobre como a EKTHETO ajuda a analisar imagens, videos, audios e noticias suspeitas.": "See how Ektheto helps assess suspicious images, videos, audio, and news.",
+    "Conhecer a EKTHETO e ver o tutorial": "Discover Ektheto and watch the tutorial",
     "Análise concluída": "Analysis complete",
   },
   Español: {
@@ -288,6 +366,24 @@ const translations = {
     "As tuas verificações ficam organizadas e só nesta sessão. Sem login, sem conta, sem guardar fora.": "Tus verificaciones quedan organizadas solo en esta sesión. Sin iniciar sesión, sin cuenta y sin guardar fuera.",
     "Investigar com cuidado. Verificar com fontes.": "Investigar con cuidado. Verificar con fuentes.",
     "Analisar imagem": "Analizar imagen",
+    "Analisa imagem, video, audio ou uma ligacao direta. O modo local procura sinais de geração por IA e voz sintetica; não confirma manipulação facial.": "Analiza imágenes, vídeo, audio o un enlace directo. El modo local busca señales de generación de imágenes por IA y voz sintética; no confirma manipulación facial.",
+    "O detetor local está desativado porque ainda não tem hashes verificados para os pesos de áudio.": "El detector local está desactivado porque aún no se han configurado hashes verificados para los pesos de audio.",
+    "O servidor não consegue ler os ficheiros do detetor local.": "El servidor no puede leer los archivos del detector local.",
+    "Analisa imagens, vídeos e áudio. O modo local procura sinais de geração por IA e voz sintética; não confirma manipulação facial.": "Analiza imágenes, vídeos y audio. El modo local busca señales de generación por IA y voz sintética; no confirma manipulación facial.",
+    "Analisa imagens para procurar sinais de conteúdo gerado por IA. A verificação de áudio e vídeo abrirá brevemente.": "Comprueba imágenes para buscar señales de contenido generado por IA. La verificación de audio y vídeo estará disponible próximamente.",
+    "Detetar sinais de IA em imagens e verificar o contexto com fontes. Áudio e vídeo abrirão brevemente.": "Busca señales de IA en imágenes y comprueba el contexto con fuentes. La verificación de audio y vídeo estará disponible próximamente.",
+    "Analisa imagens ou uma ligação direta. A verificação de áudio e vídeo abrirá brevemente. As pontuações são sinais, não provas.": "Comprueba imágenes o un enlace directo. La verificación de audio y vídeo estará disponible próximamente. Las puntuaciones son señales, no pruebas.",
+    "Verificação de imagem": "Verificación de imágenes",
+    "Escolhe uma imagem ou ligação. As pontuações são sinais, não provas. Áudio e vídeo abrirão brevemente.": "Elige una imagen o un enlace. Las puntuaciones son señales, no pruebas. La verificación de audio y vídeo estará disponible próximamente.",
+    "A página inicial da EKTHETO procura sinais de conteúdo gerado por IA em imagens. A verificação de áudio e vídeo abrirá brevemente.": "EKTHETO busca señales de contenido generado por IA en imágenes. La verificación de audio y vídeo estará disponible próximamente.",
+    "Verificador de imagens": "Verificador de imágenes",
+    "1 · Verificador de imagens": "1 · Verificador de imágenes",
+    "Este é o ponto de partida da EKTHETO. A verificação de imagem procura sinais de conteúdo gerado por IA. Áudio e vídeo abrirão brevemente.": "Este es el punto de partida de EKTHETO. La verificación de imágenes busca señales de contenido generado por IA. La verificación de audio y vídeo estará disponible próximamente.",
+    "Deteccao local experimental por amostragem de frames": "Detección local experimental mediante muestreo de fotogramas",
+    "Analisa alguns frames no servidor EKTHETO para procurar sinais visuais de geração por IA. Não deteta manipulação facial nem analisa áudio.": "Analiza algunos fotogramas en el servidor de EKTHETO para buscar señales visuales de generación por IA. No detecta manipulación facial ni analiza audio.",
+    "O modo local procura sinais experimentais de geração por IA; não deteta manipulação facial. A imagem é enviada ao servidor EKTHETO para esta verificação.": "El modo local busca señales experimentales de generación por IA; no detecta manipulación facial. La imagen se envía al servidor de EKTHETO para esta comprobación.",
+    "Aqui escolhes a imagem para analisar. Termina primeiro este guia; depois seleciona o ficheiro para procurar sinais experimentais de geração por IA. O modo local não deteta manipulação facial.": "Aquí eliges la imagen. Termina primero esta guía y luego selecciona el archivo para buscar señales experimentales de generación por IA. El modo local no detecta manipulación facial.",
+    "A EKTHETO analisa frames amostrados para procurar sinais de imagem gerada por IA. Não deteta manipulação facial nem áudio; alterações breves podem passar despercebidas.": "EKTHETO analiza fotogramas de muestra para buscar señales de imágenes generadas por IA. No detecta manipulación facial ni audio; los cambios breves pueden pasar desapercibidos.",
     "Escolhe uma imagem para verificar se tem sinais de IA.": "Elige una imagen para comprobar si tiene señales de IA.",
     "Arrasta a imagem ou toca para escolher": "Arrastra una imagen o toca para elegir",
     "Escolher imagem da galeria": "Elegir una imagen de la galería",
@@ -311,10 +407,12 @@ const translations = {
     "Gemini devolveu uma resposta inválida.": "Gemini devolvió una respuesta no válida.",
     "Não foi possível concluir a análise complementar.": "No se pudo completar el análisis adicional.",
     "JPG, JPEG, PNG, WEBP ou BMP · Até 100 MB · 50 MP": "JPG, JPEG, PNG, WEBP o BMP · Hasta 100 MB · 50 MP",
-    "A Ektheto não guarda a imagem. A análise principal envia-a ao Sightengine; o Gemini só a recebe se selecionares a opção.": "Ektheto no guarda la imagen. El análisis principal la envía a Sightengine; Gemini solo la recibe si eliges la opción.",
+    "A análise principal usa um modelo local quando disponível. Sightengine só recebe a imagem se esse modo for selecionado; Gemini é sempre opcional.": "El modo local usa un detector experimental de imágenes generadas por IA y muestra un error si no está disponible. No detecta manipulación facial. Sightengine solo recibe la imagen si se selecciona ese modo; Gemini siempre es opcional.",
+    "Deteção local experimental: o servidor precisa do runtime e de pesos com integridade verificada.": "Detección local experimental: el servidor necesita el entorno y pesos con integridad verificada.",
     "Passo": "Paso",
     "de": "de",
     "Recuar": "Atrás",
+    "Voltar": "Volver",
     "Seguir": "Siguiente",
     "Pular tutorial": "Saltar tutorial",
     "Concluir": "Terminar",
@@ -452,6 +550,10 @@ const translations = {
     "Indicadores de geradores": "Indicadores de generadores",
     "Sem pontuação disponível": "Sin puntuación disponible",
     "Analisar áudio": "Analizar audio",
+    "Verificar áudio": "Verificar audio",
+    "Verificar vídeo": "Verificar vídeo",
+    "Em breve": "Próximamente",
+    "Atualmente indisponível, abrirá brevemente.": "Actualmente no disponible. Próximamente.",
     "A transcrição ajuda a verificar o que foi dito; não deteta voz sintética.": "La transcripción ayuda a verificar lo que se dijo; no detecta voz sintética.",
     "Análise de voz sintética indisponível": "Análisis de voz sintética no disponible",
     "O que este resultado significa": "Qué significa este resultado",
@@ -486,7 +588,7 @@ const translations = {
     "O resultado é uma estimativa do modelo e não prova autenticidade.": "El resultado es una estimación del modelo y no demuestra autenticidad.",
     "O serviço de análise ainda não está ligado. O backend Render precisa de ser publicado e configurado.": "El servicio de análisis aún no está conectado. Hay que publicar y configurar el backend de Render.",
     "O servidor de análise não respondeu corretamente. Verifica se o backend Render está ativo.": "El servidor de análisis devolvió una respuesta inesperada. Comprueba que el backend de Render esté activo.",
-    "Não foi possível contactar o serviço de análise. Verifica a ligação e tenta novamente.": "No se pudo contactar con el servicio de análisis. Comprueba la conexión e inténtalo de nuevo.",
+    "Não foi possível concluir. Tenta novamente.": "No se pudo completar la solicitud. Inténtalo de nuevo.",
     "A análise ainda não está configurada neste servidor.": "El análisis de imágenes aún no está configurado en este servidor.",
     "O serviço de análise rejeitou as credenciais.": "El servicio de análisis rechazó las credenciales.",
     "O serviço de análise rejeitou o pedido.": "El servicio de análisis rechazó la solicitud.",
@@ -499,7 +601,59 @@ const translations = {
     "Este formato de imagem não é suportado.": "Este formato de imagen no es compatible.",
     "Não foi possível validar a imagem. Experimenta outro ficheiro.": "No se pudo validar la imagen. Prueba con otro archivo.",
     "Não foi possível concluir a análise. Tenta novamente.": "No se pudo completar el análisis. Inténtalo de nuevo.",
+    "Explorar sem a apresenta\u00e7\u00e3o": "Explorar sin la presentaci\u00f3n",
+    "Saltar e abrir a app": "Saltar y abrir la aplicaci\u00f3n",
+    "\u00daltimas": "\u00daltimas",
+    "\u00daltimas not\u00edcias": "\u00daltimas noticias",
+    "Not\u00edcias, alertas e v\u00eddeos": "Noticias, alertas y v\u00eddeos",
+    "Pesquisar not\u00edcias": "Buscar noticias",
+    "Pesquisar": "Buscar",
+    "Pa\u00eds": "Pa\u00eds",
+    "Internacional": "Internacional",
+    "\u00c1frica": "\u00c1frica",
+    "Not\u00edcias UE": "Noticias de la UE",
+    "Ciberseguran\u00e7a": "Ciberseguridad",
+    "Fraudes e deepfakes": "Estafas y deepfakes",
+    "Desinforma\u00e7\u00e3o": "Desinformaci\u00f3n",
+    "Neg\u00f3cios": "Negocios",
+    "Tecnologia e IA": "Tecnolog\u00eda e IA",
+    "Radar de seguran\u00e7a digital": "Radar de seguridad digital",
+    "NOT\u00cdCIA / ": "NOTICIA / ",
+    "Not\u00edcias atuais de fontes p\u00fablicas. Abre a fonte original para confirmar cada informa\u00e7\u00e3o.": "Noticias actuales de fuentes p\u00fablicas. Abre la fuente original para confirmar cada dato.",
+    "A aguardar fontes": "Esperando fuentes",
+    "Mais recentes": "M\u00e1s recientes",
+    "Tecnologia qu\u00e2ntica": "Tecnolog\u00eda cu\u00e1ntica",
+    "Hackathons": "Hackathons",
+    "A carregar not\u00edcias de fontes p\u00fablicas...": "Cargando noticias de fuentes p\u00fablicas...",
+    "Sem manchetes correspondentes nas fontes consultadas. Experimenta outra categoria ou pesquisa.": "No hay titulares coincidentes en las fuentes consultadas. Prueba otra categor\u00eda o busca otro tema.",
+    "Este radar n\u00e3o declara alertas verificados pela EKTHETO. S\u00e3o manchetes de terceiros; avalia a fonte, a data e o contexto antes de agir.": "Este radar no presenta alertas como verificados por Ektheto. Son titulares de terceros; comprueba la fuente, la fecha y el contexto antes de actuar.",
+    "Abrir fonte original": "Abrir fuente original",
+    "Sa\u00fade": "Salud",
+    "Cultura": "Cultura",
+    "Ambiente": "Medio ambiente",
+    "Mais": "M\u00e1s",
+    "Atividade": "Actividad",
+    "V\u00eddeos": "V\u00eddeos",
+    "Verificar uma imagem": "Verificar una imagen",
+    "Tutorial EKTHETO": "Tutorial de Ektheto",
+    "Tutorial": "Tutorial",
+    "Brasil": "Brasil",
+    "Atualizar": "Actualizar",
+    "Detetar deepfakes em imagens, v\u00eddeo e \u00e1udio. Verificar o contexto com fontes.": "Comprueba im\u00e1genes, v\u00eddeos y audios para detectar se\u00f1ales de deepfake. Contrasta el contexto con fuentes.",
+    "Aprende a utilizar as ferramentas da EKTHETO no tutorial guiado.": "Aprende a usar las herramientas de Ektheto con el tutorial guiado.",
+    "Explorar sem tutorial": "Explorar sin tutorial",
+    "Antes de partilhares, verifica.": "Antes de compartir, comprueba.",
+    "Descobre como a EKTHETO ajuda a analisar imagens, videos, audios e noticias suspeitas.": "Descubre c\u00f3mo Ektheto ayuda a analizar im\u00e1genes, v\u00eddeos, audios y noticias sospechosas.",
+    "Conhecer a EKTHETO e ver o tutorial": "Conocer Ektheto y ver el tutorial",
     "Análise concluída": "Análisis completado",
+    "Modo escuro": "Modo oscuro",
+    "Modo claro": "Modo claro",
+    "Ver tutorial": "Ver tutorial",
+    "Tema": "Tema",
+    "Escolhe entre preto e branco.": "Elige entre blanco y negro.",
+    "Branco": "Blanco",
+    "Preto": "Negro",
+    "Tema da aplicação": "Tema de la aplicación",
   },
 };
 
@@ -511,16 +665,38 @@ let tutorialStep = 0;
 let latestNewsPayload = null;
 let newsSearchVersion = 0;
 const newsSearchInFlight = new Map();
-const NEWS_CLIENT_CACHE_PREFIX = "ektheto-news-cache-v1:";
-const NEWS_CLIENT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-let NEWS_AUTO_REFRESH_MS = 15 * 60 * 1000;
+const NEWS_CLIENT_CACHE_PREFIX = "ektheto-news-cache-v3:";
+const NEWS_CLIENT_CACHE_TTL_MS = 10 * 60 * 1000;
+let NEWS_AUTO_REFRESH_MS = 10 * 60 * 1000;
 let newsAutoRefreshTimer = null;
 const MAX_IMAGE_BYTES = 100 * 1024 * 1024;
 const LANGUAGE_KEY = "ektheto-language";
+const THEME_KEY = "ektheto-color-theme-v2";
 const VIDEO_LINKS_KEY = "ektheto-video-links";
 const NEWS_NOTIFICATIONS_KEY = "ektheto-news-notifications";
+const NEWS_SEEN_ARTICLES_KEY = "ektheto-news-seen-articles-v1";
+const NEWS_ALERTS_ENABLED_KEY = "ektheto-news-alerts-enabled";
 const INTERACTIVE_TUTORIAL_KEY = "ektheto-interactive-tutorial-deepfake-v7";
 const LANGUAGE_OPTIONS = ["Português", "English", "Español"];
+const SEARCH_LANGUAGE_CODES = { Português: "pt", English: "en", Español: "es" };
+const NEWS_TOPIC_QUERIES = {
+  security: { pt: "ciberseguranca OR phishing OR ransomware OR fraude online OR roubo de identidade OR hackathon", en: "cybersecurity OR phishing OR ransomware OR online fraud OR identity theft OR hackathon", es: "ciberseguridad OR phishing OR ransomware OR fraude en linea OR robo de identidad OR hackathon" },
+  onlinefraud: { pt: "fraude online OR burlas pela internet OR roubo de identidade OR phishing", en: "online fraud OR internet scams OR identity theft OR phishing", es: "fraude en linea OR estafas por internet OR robo de identidad OR phishing" },
+  angola: { pt: "Angola", en: "Angola", es: "Angola" },
+  africa: { pt: "África Angola", en: "Africa Angola", es: "África Angola" },
+  eu: { pt: "União Europeia", en: "European Union", es: "Unión Europea" },
+  europe: { pt: "Europa", en: "Europe", es: "Europa" },
+  cybersecurity: { pt: "cibersegurança OR phishing OR ransomware OR crime cibernético", en: "cybersecurity OR phishing OR ransomware OR cybercrime OR digital security", es: "ciberseguridad OR phishing OR ransomware OR ciberdelito" },
+  deepfakes: { pt: "fraudes OR deepfakes OR burlas OR clonagem de voz", en: "fraud OR deepfakes OR scams OR voice cloning", es: "fraudes OR deepfakes OR estafas OR clonación de voz" },
+  disinformation: { pt: "desinformação OR notícias falsas OR propaganda OR verificação de factos", en: "disinformation OR misinformation OR propaganda OR fact-checking", es: "desinformación OR noticias falsas OR propaganda OR verificación de datos" },
+  business: { pt: "negócios economia Angola", en: "business economy Angola", es: "negocios economía Angola" },
+  technology: { pt: "inteligência artificial tecnologia", en: "artificial intelligence technology", es: "inteligencia artificial tecnología" },
+  health: { pt: "saúde Angola", en: "health Angola", es: "salud Angola" },
+  culture: { pt: "cultura Angola", en: "culture Angola", es: "cultura Angola" },
+  quantum: { pt: "tecnologia qu\u00e2ntica computa\u00e7\u00e3o qu\u00e2ntica", en: "quantum technology quantum computing", es: "tecnolog\u00eda cu\u00e1ntica computaci\u00f3n cu\u00e1ntica" },
+  hackathons: { pt: "hackathon ciberseguran\u00e7a tecnologia", en: "hackathon cybersecurity technology", es: "hackathon ciberseguridad tecnolog\u00eda" },
+  environment: { pt: "ambiente clima África", en: "environment climate Africa", es: "medio ambiente clima África" },
+};
 const originalText = new WeakMap();
 const originalAttributes = new WeakMap();
 const translatableAttributes = ["alt", "aria-label", "placeholder", "title"];
@@ -541,6 +717,14 @@ function safeStorageGet(storage, key) {
 function safeStorageSet(storage, key, value) {
   try { storage.setItem(key, value); return true; } catch { return false; }
 }
+
+function applyColorTheme(theme = safeStorageGet(localStorage, THEME_KEY) || "light") {
+  const selectedTheme = theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = selectedTheme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", selectedTheme === "dark" ? "#111111" : "#ffffff");
+}
+
+applyColorTheme();
 
 function getDateLocale() {
   return {
@@ -576,6 +760,36 @@ function saveSessionList(key, items) {
   safeStorageSet(sessionStorage, key, JSON.stringify(items.slice(0, 30)));
 }
 
+function readPersistentList(key) {
+  try {
+    const value = JSON.parse(safeStorageGet(localStorage, key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch { return []; }
+}
+
+function savePersistentList(key, items) {
+  safeStorageSet(localStorage, key, JSON.stringify(items.slice(0, 50)));
+}
+
+function notifyNewArticles(articles, query, cacheKey) {
+  const seen = new Set(readPersistentList(NEWS_SEEN_ARTICLES_KEY));
+  const fresh = articles.filter((article) => article.url && !seen.has(article.url));
+  for (const article of articles) if (article.url) seen.add(article.url);
+  savePersistentList(NEWS_SEEN_ARTICLES_KEY, [...seen].slice(-500));
+  if (!fresh.length) return;
+  const notifications = readPersistentList(NEWS_NOTIFICATIONS_KEY);
+  const now = new Date().toLocaleString(getDateLocale(), { dateStyle: "short", timeStyle: "short" });
+  for (const article of fresh.slice(0, 10)) notifications.unshift({ title: article.titulo || "Nova notícia", source: article.fonte || query, query, cacheKey, url: article.url, time: now });
+  savePersistentList(NEWS_NOTIFICATIONS_KEY, notifications);
+  if (safeStorageGet(localStorage, NEWS_ALERTS_ENABLED_KEY) === "true" && "Notification" in window && Notification.permission === "granted") {
+    const first = fresh[0];
+    try {
+      const notice = new Notification(fresh.length === 1 ? "Nova notícia" : `${fresh.length} notícias novas`, { body: first.titulo || query, tag: `ektheto-${cacheKey}`, icon: "/assets/icon-192.png" });
+      notice.onclick = () => { window.focus(); if (first.url) window.open(first.url, "_blank", "noopener,noreferrer"); notice.close(); };
+    } catch { /* Browser can disallow notifications outside a visible page. */ }
+  }
+}
+
 function showSlide(index) {
   slideIndex = index;
   cover.hidden = true;
@@ -588,7 +802,10 @@ function showSlide(index) {
   document.querySelectorAll(".page-dots span").forEach((dot, dotIndex) => {
     dot.classList.toggle("active", dotIndex === index);
   });
-  document.querySelector("#onboarding-next").textContent = index === slides.length - 1 ? "Começar" : "Seguinte";
+  document.querySelector("#onboarding-next").textContent = index === slides.length - 1 ? "Come\u00e7ar" : "Seguinte";
+  const backButton = document.querySelector("#onboarding-back");
+  backButton.disabled = index === 0;
+  backButton.hidden = index === 0;
   applyTranslations();
 }
 
@@ -599,13 +816,19 @@ function showApp(route = "analisar") {
   renderPage(route);
 }
 
-document.querySelector("[data-onboarding='1']").addEventListener("click", () => showSlide(0));
+document.querySelector("[data-onboarding='1']").addEventListener("click", () => {
+  // Re-entering the presentation is an explicit request to see the guide again.
+  safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "");
+  showSlide(0);
+});
+document.querySelector("[data-open-tutorial]").addEventListener("click", () => showApp("tutorial"));
 document.querySelector("[data-enter-news]").addEventListener("click", () => {
   safeStorageSet(sessionStorage, "ektheto-onboarded-deepfake-v7", "true");
   safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "seen");
   showApp("noticias");
 });
 document.querySelector("#onboarding-skip").addEventListener("click", () => {
+  safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "");
   safeStorageSet(sessionStorage, "ektheto-onboarded-deepfake-v7", "true");
   showApp("analisar");
   if (!safeStorageGet(localStorage, INTERACTIVE_TUTORIAL_KEY)) window.setTimeout(startInteractiveTutorial, 500);
@@ -619,10 +842,13 @@ document.querySelector("#onboarding-next").addEventListener("click", () => {
   showApp("analisar");
   if (!safeStorageGet(localStorage, INTERACTIVE_TUTORIAL_KEY)) window.setTimeout(startInteractiveTutorial, 500);
 });
+document.querySelector("#onboarding-back").addEventListener("click", () => {
+  if (slideIndex > 0) showSlide(slideIndex - 1);
+});
 
 function menuMarkup() {
   menu.innerHTML = tools.map(([route, label]) =>
-    `<button type="button" data-route="${route}">${label}</button>`).join("");
+    `<button type="button" data-route="${route}">${label}</button>`).join("") + `<button type="button" data-theme-toggle aria-pressed="${document.documentElement.dataset.theme === "dark"}">${document.documentElement.dataset.theme === "dark" ? "Modo claro" : "Modo escuro"}</button>`;
 }
 menuMarkup();
 menuButton.addEventListener("click", () => {
@@ -631,6 +857,14 @@ menuButton.addEventListener("click", () => {
   menu.hidden = expanded;
 });
 menu.addEventListener("click", (event) => {
+  const themeToggle = event.target.closest("[data-theme-toggle]");
+  if (themeToggle) {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    safeStorageSet(localStorage, THEME_KEY, theme);
+    applyColorTheme(theme);
+    menuMarkup();
+    return;
+  }
   const routeButton = event.target.closest("[data-route]");
   if (routeButton) showApp(routeButton.dataset.route);
 });
@@ -648,9 +882,9 @@ function renderTools() {
 }
 
 function scoreInterpretation(verdict) {
-  if (verdict === "high") return "O modelo encontrou sinais que justificam verificação adicional.";
-  if (verdict === "low") return "Um resultado baixo pode acontecer em imagens editadas, recomprimidas ou geradas. Não confirma que a imagem seja original.";
-  return "O resultado não é conclusivo. Confirma a imagem com fontes independentes.";
+  if (verdict === "high") return "O modelo estimou uma probabilidade elevada de a imagem ter sido gerada por IA. Isto nao confirma que seja falsa, enganosa ou manipulada; verifica a origem e o contexto.";
+  if (verdict === "low") return "O modelo encontrou poucos sinais de geracao por IA. Um resultado baixo pode ocorrer em imagens editadas ou recomprimidas e nao confirma que a imagem seja original.";
+  return "O resultado nao e conclusivo. Confirma a imagem com fontes independentes.";
 }
 
 function renderScoreIndicator(label, score, verdict = "inconclusive") {
@@ -666,15 +900,16 @@ function renderAnalysisSummary(result, compact = false) {
   const verdict = ["high", "low", "inconclusive"].includes(result.verdict) ? result.verdict : "inconclusive";
   const generators = Array.isArray(result.generatorScores) ? result.generatorScores.filter((entry) => entry && typeof entry.name === "string" && Number.isFinite(Number(entry.score))) : [];
   const generatorHtml = generators.length ? `<div class="generator-indicators"><h3>Indicadores de geradores</h3>${generators.map((entry) => renderScoreIndicator(escapeHtml(entry.name), entry.score)).join("")}</div>` : "";
-  return `<article class="analysis-summary ${compact ? "analysis-summary-compact" : ""}" aria-live="polite"><div class="analysis-summary-top"><span class="analysis-eyebrow">Detetor de deepfake</span><span class="analysis-status ${verdict}">${escapeHtml(result.verdictText || "Analysis complete")}</span></div>${result.deepfakeScore == null ? "" : renderScoreIndicator("Sinais de rosto manipulado", result.deepfakeScore)}${renderScoreIndicator("Sinais de imagem gerada por IA", score, verdict)}<section class="analysis-interpretation"><h3>Como interpretar</h3><p>${scoreInterpretation(verdict)}</p><p class="analysis-caveat">As pontuacoes sao estimativas. Uma pontuacao baixa nao confirma que o ficheiro e original.</p></section>${generatorHtml}${compact ? `<button class="secondary-button" type="button" data-route="resultado-${result.id}">Ver analise completa</button>` : ""}</article>`;
+  const mascotState = verdict === "low" ? "celebrate" : verdict === "high" ? "think" : "study";
+  const mascotMessage = verdict === "low" ? "Poucos sinais neste ficheiro. Continua a confirmar a origem." : verdict === "high" ? "O resultado pede verificacao cuidadosa; nao e uma conclusao." : "Resultado inconclusivo. Vamos procurar mais contexto.";
+  return `<article class="analysis-summary ${compact ? "analysis-summary-compact" : ""}" aria-live="polite"><div class="analysis-summary-top"><span class="analysis-eyebrow">Detetor de deepfake</span><span class="analysis-status ${verdict}">${escapeHtml(result.verdictText || "Analysis complete")}</span></div><div class="mascot-reaction" data-mascot-state="${mascotState}"><img src="/assets/ektheto-mascot-${mascotState}.png" alt="" loading="lazy"><p>${mascotMessage}</p></div>${result.deepfakeScore == null ? "" : renderScoreIndicator("Sinais de rosto manipulado", result.deepfakeScore)}${renderScoreIndicator("Estimativa de geracao por IA", score, verdict)}<section class="analysis-interpretation"><h3>Como interpretar</h3><p>${scoreInterpretation(verdict)}</p><p class="analysis-caveat">A percentagem e uma estimativa do modelo, nao uma probabilidade verificada nem prova de autenticidade. O resultado refere-se apenas ao ficheiro analisado.</p></section>${generatorHtml}${compact ? `<button class="secondary-button" type="button" data-route="resultado-${result.id}">Ver analise completa</button>` : ""}</article>`;
 }
-
 function renderAudioAnalysis() {
-  return `<section class="audio-analysis deepfake-tool-card"><div><span class="analysis-eyebrow">Deteccao de voz sintetica</span><h2>Verificar audio</h2><p>O Sightengine procura sinais de fala gerada por IA. A transcricao e uma etapa separada e nao decide se a voz e real.</p></div><form id="audio-form"><label class="audio-file-label" for="audio-input">Escolher ficheiro de audio</label><input id="audio-input" class="visually-hidden" type="file" accept="audio/wav,audio/mpeg,audio/mp3,audio/flac,audio/ogg,audio/aiff,audio/x-aiff" /><p class="audio-file-name" id="audio-file-name" aria-live="polite">Nenhum audio selecionado</p><audio id="audio-preview" controls hidden></audio><label class="audio-consent"><input id="audio-consent" type="checkbox" /><span>Concordo em enviar o audio ao Sightengine para detecao de voz sintetica.</span></label><label class="audio-consent"><input id="audio-transcription-consent" type="checkbox" /><span>Opcional: tambem enviar o audio a OpenAI para transcricao e resumo.</span></label><button id="audio-analyze-button" class="primary-button" type="submit" disabled>Verificar audio</button><p id="audio-status" class="audio-status" role="status" aria-live="polite"></p></form><p class="audio-limit-note"><strong>Limite: 14 MB.</strong> Formatos: WAV, MP3, FLAC, OGG e AIFF. O modelo de voz sintetica depende do plano Sightengine. A transcricao nao autentica o audio nem identifica quem fala.</p><div id="audio-result"></div></section>`;
+  return `<section class="audio-analysis deepfake-tool-card"><div><span class="analysis-eyebrow">Em breve</span><h2>Verificar áudio</h2><p>Atualmente indisponível, abrirá brevemente.</p></div></section>`;
 }
 
 function renderVideoAnalysis() {
-  return `<section class="video-deepfake-tool deepfake-tool-card"><div><span class="analysis-eyebrow">Deteccao por amostragem de frames</span><h2>Verificar video</h2><p>Procura rostos manipulados e cenas geradas por IA nos frames do video.</p></div><form id="video-form"><label class="audio-file-label" for="video-input">Escolher video curto</label><input id="video-input" class="visually-hidden" type="file" accept="video/mp4,video/quicktime,video/webm" /><p id="video-file-name" class="audio-file-name" aria-live="polite">Nenhum video selecionado</p><label class="audio-consent"><input id="video-consent" type="checkbox" /><span>Concordo em enviar este video ao Sightengine para analise.</span></label><button id="video-analyze-button" class="primary-button" type="submit" disabled>Analisar video</button><p id="video-status" class="audio-status" role="status" aria-live="polite"></p></form><p class="audio-limit-note"><strong>Limite: 25 MB.</strong> MP4, MOV ou WEBM com menos de 1 minuto. A analise amostra frames e pode nao encontrar manipulacoes breves.</p><div id="video-result"></div></section>`;
+  return `<section class="video-deepfake-tool deepfake-tool-card"><div><span class="analysis-eyebrow">Em breve</span><h2>Verificar vídeo</h2><p>Atualmente indisponível, abrirá brevemente.</p></div></section>`;
 }
 
 function renderImageLinkAnalysis() {
@@ -686,6 +921,18 @@ function renderDeepfakeScore(label, score) {
   const value = Math.round(Number(score) * 100);
   const classification = value >= 50 ? "Sinal elevado; requer revisao" : "Sinal baixo; nao exclui manipulacao";
   return `<div class="analysis-indicator"><div class="analysis-indicator-heading"><strong>${escapeHtml(label)}</strong><span>${value}%</span></div><div class="analysis-meter" role="meter" aria-label="${escapeHtml(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}"><span class="analysis-meter-fill ${value >= 50 ? "elevated" : "low"}" style="width:${value}%"></span></div><p class="analysis-caveat">${classification}</p></div>`;
+}
+
+function mediaPlaybackNote(mediaValidation) {
+  if (!mediaValidation?.valido) return "";
+  const mime = mediaValidation.mimeType || "";
+  const codec = String(mediaValidation.codecDetetado || "").toLowerCase();
+  const codecName = ({ h264: "avc1.42E01E", hevc: "hvc1", vp8: "vp8", vp9: "vp9", opus: "opus", vorbis: "vorbis", aac: "mp4a.40.2", mp3: "mp3", alac: "alac" })[codec];
+  const type = codecName ? `${mime}; codecs="${codecName}"` : mime;
+  const probe = document.createElement(mediaValidation.tipo === "video" ? "video" : "audio");
+  const support = probe.canPlayType(type);
+  const supportText = support === "probably" ? "reprodução indicada" : support === "maybe" ? "reprodução possível" : "este navegador não confirma reprodução";
+  return `<p class="analysis-caveat">Formato validado: ${escapeHtml(mime)} · codec ${escapeHtml(codec)} · ${supportText} neste navegador.</p>`;
 }
 
 function bindAudioPreview() {
@@ -703,7 +950,7 @@ function bindAudioPreview() {
     document.querySelector("#audio-result").replaceChildren();
     if (!file) { label.textContent = "Nenhum audio selecionado"; return; }
     if (file.size > 14 * 1024 * 1024) { label.textContent = "O audio excede 14 MB."; input.value = ""; return; }
-    if (!file.type.startsWith("audio/") || !/\.(wav|mp3|flac|ogg|aiff|aif)$/i.test(file.name)) { label.textContent = "Formato nao suportado. Escolhe WAV, MP3, FLAC, OGG ou AIFF."; input.value = ""; return; }
+    if (!/\.(wav|mp3|ogg|aac|m4a)$/i.test(file.name)) { label.textContent = "Formato nao suportado. Escolhe WAV, MP3, OGG, AAC ou M4A."; input.value = ""; return; }
     audioUrl = URL.createObjectURL(file); audio.src = audioUrl; audio.hidden = false;
     label.textContent = `${file.name} - ${humanSize(file.size)}`;
   });
@@ -722,7 +969,7 @@ async function analyzeSelectedAudio(event) {
   const resultNode = document.querySelector("#audio-result");
   if (!file || !consent.checked) return;
   button.disabled = true; button.textContent = "A verificar audio...";
-    status.textContent = "A enviar o audio ao Sightengine; a transcricao so sera enviada se a opcao estiver ativa.";
+  status.textContent = "A analisar o audio localmente no servidor EKTHETO...";
   const body = new FormData(); body.append("file", file); body.append("consent", "true");
   body.append("include_transcription", String(transcriptionConsent.checked));
   const locale = getLanguage();
@@ -734,20 +981,22 @@ async function analyzeSelectedAudio(event) {
     const detection = payload.deepfake_detection || {};
     const transcription = payload.transcription || {};
     const assessment = transcription.avaliacao;
-    const detectionErrors = { analysis_not_configured: "A detecao de voz ainda nao esta configurada no servidor.", sightengine_model_unavailable: "O plano Sightengine nao disponibiliza detecao de voz sintetica.", sightengine_credentials_or_plan: "As credenciais ou o plano Sightengine nao autorizam esta deteccao.", sightengine_rejected_media: "O Sightengine nao aceitou este audio. Confirma o formato e se o teu plano inclui AI Speech.", sightengine_rate_limit: "Limite de analises Sightengine atingido.", sightengine_timeout: "A deteccao de voz sintetica demorou demasiado.", sightengine_unavailable: "O Sightengine esta temporariamente indisponivel.", sightengine_invalid_response: "O Sightengine devolveu uma resposta que a EKTHETO nao conseguiu interpretar.", audio_empty: "O ficheiro de audio esta vazio.", audio_format: "Formato de audio nao reconhecido. Escolhe MP3, WAV, FLAC, OGG ou AIFF." };
-    const detectionHtml = detection.estado === "ok"
+    const detectionErrors = { analysis_not_configured: "A detecao de voz ainda nao esta configurada no servidor.", sightengine_credentials_or_plan: "O detector escolhido nao esta configurado neste servidor.", local_model_not_configured: "O detetor local de voz nao esta instalado neste servidor.", local_audio_runtime_missing: "Falta instalar o runtime local de audio no servidor.", local_audio_model_unavailable: "O detetor experimental local de voz nao esta disponivel: faltam pesos verificados.", local_model_checksum_unavailable: "O detetor local está desativado porque ainda não tem hashes verificados para os pesos de áudio.", local_model_cache_unavailable: "O servidor não consegue ler os ficheiros do detetor local.", local_model_download_failed: "Nao foi possivel descarregar o modelo local de voz.", local_model_checksum_mismatch: "A verificacao de integridade do modelo falhou.", local_audio_model_load_failed: "O servidor nao conseguiu carregar o modelo local de voz.", local_audio_decode_failed: "Nao foi possivel descodificar o audio para analise local.", audio_too_short: "O audio e demasiado curto para uma analise local fiavel.", audio_empty: "O ficheiro de audio esta vazio.", audio_format: "Formato de audio nao reconhecido. Escolhe MP3, WAV, FLAC, OGG ou AIFF." };
+    const detectionHtml = detection.estado === "ok" && Number.isFinite(Number(detection.ai_speech_score))
       ? renderDeepfakeScore("Sinais de fala sintetica", detection.ai_speech_score)
       : `<p class="analysis-caveat">${escapeHtml(detectionErrors[detection.codigo] || "Deteccao de deepfake indisponivel.")}</p>`;
+    const detectionComplete = detection.estado === "ok" && Number.isFinite(Number(detection.ai_speech_score));
+    const audioMascot = !detectionComplete ? "think" : Number(detection.ai_speech_score) >= 0.5 ? "think" : "celebrate";
     const transcriptHtml = assessment
       ? `<h3>Resumo</h3><p>${escapeHtml(assessment.resumo)}</p><p><strong>Idioma:</strong> ${escapeHtml(assessment.idioma)}</p><h3>Transcricao</h3><p class="audio-transcript">${escapeHtml(assessment.transcricao)}</p>${assessment.pontos_a_verificar?.length ? `<h3>Alegacoes a verificar</h3><ul>${assessment.pontos_a_verificar.map((claim) => `<li>${escapeHtml(claim)}</li>`).join("")}</ul>` : ""}<h3>Limitacoes</h3><p>${escapeHtml(assessment.limitacoes)}</p>`
       : transcription.estado === "nao_solicitada"
         ? ""
         : `<p class="analysis-caveat">Transcricao indisponivel: ${escapeHtml(transcription.codigo || "servico nao respondeu")}. A deteccao de voz sintetica e independente.</p>`;
-    resultNode.innerHTML = `<article class="audio-result-card"><span class="analysis-eyebrow">Resultado de deepfake - Sightengine</span>${detectionHtml}${transcriptHtml}<p class="audio-disclaimer">${escapeHtml(payload.disclaimer)}</p></article>`;
-    status.textContent = detection.estado === "ok" ? "Verificacao de voz sintetica concluida." : "Analise parcial: detecao de voz sintetica indisponivel.";
+    resultNode.innerHTML = `<article class="audio-result-card"><span class="analysis-eyebrow">Resultado de deteção de voz · ${escapeHtml(detection.provider || "EKTHETO")}</span><div class="mascot-reaction" data-mascot-state="${audioMascot}"><img src="/assets/ektheto-mascot-${audioMascot}.png" alt="" loading="lazy"><p>${audioMascot === "think" ? "Este resultado merece uma segunda verificação e contexto." : "A verificação terminou. Confirma sempre a origem do áudio."}</p></div>${mediaPlaybackNote(payload.media_validation)}${detectionHtml}${transcriptHtml}<p class="audio-disclaimer">${escapeHtml(detection.disclaimer || payload.disclaimer || "A pontuação não confirma autenticidade.")}</p></article>`;
+    status.textContent = detectionComplete ? "Verificacao de voz sintetica concluida." : "Analise parcial: detecao de voz sintetica indisponivel.";
   } catch (error) {
-    const messages = { analysis_not_configured: "A deteccao de audio nao esta configurada no servidor.", audio_empty: "O ficheiro de audio esta vazio.", audio_too_large: "O audio excede 14 MB.", audio_format: "Formato nao reconhecido. Escolhe MP3, WAV, FLAC, OGG ou AIFF.", audio_consent_required: "Confirma o consentimento antes de enviar o audio.", sightengine_model_unavailable: "O plano Sightengine nao inclui o modelo AI Speech.", sightengine_credentials_or_plan: "As credenciais ou o plano Sightengine nao autorizam esta deteccao.", sightengine_rejected_media: "O Sightengine nao aceitou o ficheiro. Confirma o formato e se o plano inclui AI Speech.", sightengine_invalid_response: "O Sightengine devolveu uma resposta que a EKTHETO nao conseguiu interpretar.", sightengine_unavailable: "O Sightengine esta temporariamente indisponivel.", sightengine_timeout: "A analise de audio excedeu o tempo limite.", sightengine_rate_limit: "Limite de analises Sightengine atingido.", audio_error: "A API nao reconheceu o pedido de audio. Confirma se a versao atual da API esta ativa." };
-    status.textContent = error instanceof TypeError ? "Nao foi possivel contactar a API da EKTHETO. Confirma se a API local esta ativa." : messages[error.message] || "Nao foi possivel analisar o audio. Tenta novamente.";
+    const messages = { analysis_not_configured: "A deteccao de audio nao esta configurada no servidor.", local_audio_runtime_missing: "Falta instalar o runtime local de audio no servidor.", local_audio_model_unavailable: "O detetor experimental local de voz nao esta disponivel: faltam pesos verificados.", local_model_checksum_unavailable: "O detetor local está desativado porque ainda não tem hashes verificados para os pesos de áudio.", local_model_cache_unavailable: "O servidor não consegue ler os ficheiros do detetor local.", local_audio_model_load_failed: "O servidor nao conseguiu carregar o modelo local de voz.", local_model_download_failed: "Nao foi possivel descarregar o modelo local.", local_model_checksum_mismatch: "A verificacao de integridade do modelo falhou.", audio_empty: "O ficheiro de audio esta vazio.", audio_too_large: "O audio excede 14 MB.", audio_format: "Formato nao reconhecido. Escolhe WAV, MP3, OGG, AAC ou M4A.", verificador_de_codec_indisponivel: "O servidor nao tem ffprobe instalado para validar o codec deste ficheiro.", tipo_de_media_nao_corresponde: "O conteudo do ficheiro nao corresponde ao tipo de audio escolhido.", ficheiro_corrompido_ou_codec_ilegivel: "O ficheiro esta corrompido ou o codec nao pode ser lido.", codec_nao_suportado: "O codec deste audio nao e suportado pelo servidor.", media_temp_storage_unavailable: "O servidor nao conseguiu criar o ficheiro temporario protegido.", audio_consent_required: "Confirma o consentimento antes de enviar o audio.", sightengine_credentials_or_plan: "As credenciais ou o plano Sightengine nao autorizam esta deteccao.", sightengine_model_unavailable: "O plano Sightengine nao inclui o modelo AI Speech.", sightengine_rejected_media: "O Sightengine nao aceitou o ficheiro. Confirma o formato e se o plano inclui AI Speech.", sightengine_invalid_response: "O Sightengine devolveu uma resposta que a EKTHETO nao conseguiu interpretar.", sightengine_unavailable: "O Sightengine esta temporariamente indisponivel.", sightengine_timeout: "A analise de audio excedeu o tempo limite.", sightengine_rate_limit: "Limite de analises Sightengine atingido.", audio_error: "A API nao reconheceu o pedido de audio. Confirma se a versao atual da API esta ativa." };
+    status.textContent = error instanceof TypeError ? "Não foi possível concluir. Tenta novamente." : messages[error.message] || "Nao foi possivel analisar o audio. Tenta novamente.";
   } finally {
     button.textContent = "Verificar audio"; button.disabled = !consent.checked || !input.files?.[0];
   }
@@ -784,17 +1033,18 @@ async function analyzeSelectedVideo(event) {
   if (!file || !consent.checked) return;
   button.disabled = true;
   button.textContent = "A analisar frames...";
-  status.textContent = "A enviar o video ao Sightengine...";
+  status.textContent = "A extrair e analisar frames localmente no servidor EKTHETO...";
   const body = new FormData(); body.append("file", file); body.append("consent", "true");
   try {
     const response = await fetch(apiUrl("/api/analyze-video"), { method: "POST", body });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.detail || "video_error");
     const frames = Array.isArray(payload.frames) ? payload.frames : [];
-    resultNode.innerHTML = `<article class="audio-result-card"><span class="analysis-eyebrow">Resultado deepfake - Sightengine</span>${renderDeepfakeScore("Maior sinal de rosto manipulado", payload.deepfake_score)}${payload.ai_generated_score == null ? "" : renderDeepfakeScore("Maior sinal de video gerado por IA", payload.ai_generated_score)}<p>Frames analisados: ${Number(payload.frames_analyzed) || frames.length}.</p>${frames.length ? `<ol class="video-frame-results">${frames.slice(0, 20).map((frame) => `<li>${Number(frame.position_seconds).toFixed(1)}s - deepfake ${frame.deepfake_score == null ? "n/a" : Math.round(frame.deepfake_score * 100) + "%"}; geracao IA ${frame.ai_generated_score == null ? "n/a" : Math.round(frame.ai_generated_score * 100) + "%"}</li>`).join("")}</ol>` : ""}<p class="audio-disclaimer">${escapeHtml(payload.disclaimer)}</p></article>`;
+    const videoMascot = Math.max(Number(payload.deepfake_score) || 0, Number(payload.ai_generated_score) || 0) >= 0.5 ? "think" : "celebrate";
+    resultNode.innerHTML = `<article class="audio-result-card"><span class="analysis-eyebrow">Triagem visual local · ${escapeHtml(payload.provider || "EKTHETO")}</span><div class="mascot-reaction" data-mascot-state="${videoMascot}"><img src="/assets/ektheto-mascot-${videoMascot}.png" alt="" loading="lazy"><p>${videoMascot === "think" ? "Alguns sinais justificam rever o vídeo e a sua origem." : "Frames verificados. Uma manipulação curta pode não ter sido amostrada."}</p></div>${mediaPlaybackNote(payload.media_validation)}${renderDeepfakeScore("Maior sinal visual de geração por IA", payload.ai_generated_score)}<p>Frames analisados: ${Number(payload.frames_analyzed) || frames.length}.</p>${frames.length ? `<ol class="video-frame-results">${frames.slice(0, 20).map((frame) => `<li>${Number(frame.position_seconds).toFixed(1)}s - geração IA ${frame.ai_generated_score == null ? "n/a" : Math.round(frame.ai_generated_score * 100) + "%"}</li>`).join("")}</ol>` : ""}<p class="audio-disclaimer">${escapeHtml(payload.disclaimer)}</p></article>`;
     status.textContent = "Analise do video concluida.";
   } catch (error) {
-    const messages = { analysis_not_configured: "A deteccao ainda nao esta configurada.", sightengine_rate_limit: "Limite de analise atingido. Tenta mais tarde.", sightengine_model_unavailable: "O teu plano Sightengine nao disponibiliza um dos modelos de video.", sightengine_credentials_or_plan: "As credenciais ou o plano Sightengine nao autorizam esta analise.", sightengine_timeout: "O video demorou demasiado a analisar.", video_format: "Escolhe MP4, MOV ou WEBM.", video_too_large: "O video excede 25 MB.", media_consent_required: "Confirma o consentimento antes do envio." };
+    const messages = { analysis_not_configured: "A deteccao ainda nao esta configurada.", local_model_not_configured: "O detetor local nao esta instalado neste servidor.", local_image_runtime_missing: "Falta instalar o runtime local de imagem.", local_image_model_unavailable: "O detetor experimental local de imagem nao esta disponivel: faltam pesos verificados.", local_audio_runtime_missing: "Falta instalar o runtime local de audio.", local_audio_model_unavailable: "O detetor experimental local de voz nao esta disponivel: faltam pesos verificados.", local_model_checksum_unavailable: "O detetor local está desativado porque ainda não tem hashes verificados para os pesos de áudio.", local_model_cache_unavailable: "O servidor não consegue ler os ficheiros do detetor local.", local_model_download_failed: "Nao foi possivel descarregar o modelo local.", local_model_checksum_mismatch: "A verificacao de integridade do modelo falhou.", local_image_model_load_failed: "O servidor nao conseguiu carregar o modelo local.", local_video_ffmpeg_missing: "O servidor precisa do ffmpeg para extrair frames localmente.", local_video_decode_failed: "Nao foi possivel descodificar este video no servidor.", verificador_de_codec_indisponivel: "O servidor nao tem ffprobe instalado para validar o codec deste ficheiro.", tipo_de_media_nao_corresponde: "O conteudo nao corresponde a um video.", ficheiro_corrompido_ou_codec_ilegivel: "O ficheiro esta corrompido ou o codec nao pode ser lido.", codec_nao_suportado: "O codec deste video nao e suportado pelo servidor.", media_temp_storage_unavailable: "O servidor nao conseguiu criar o ficheiro temporario protegido.", sightengine_rate_limit: "Limite de analise atingido. Tenta mais tarde.", sightengine_model_unavailable: "O modelo de video nao esta disponivel.", sightengine_credentials_or_plan: "As credenciais ou o plano nao autorizam esta analise.", sightengine_timeout: "O video demorou demasiado a analisar.", video_format: "Escolhe MP4, MOV, WEBM ou AVI.", formato_nao_suportado: "O conteudo do ficheiro nao corresponde a um formato suportado.", video_too_large: "O video excede 25 MB.", video_too_long: "O video tem de ter menos de 1 minuto.", media_consent_required: "Confirma o consentimento antes do envio." };
     status.textContent = messages[error.message] || "Nao foi possivel analisar o video.";
   } finally {
     button.textContent = "Analisar video";
@@ -815,29 +1065,48 @@ async function analyzeImageUrl(event) {
   result.replaceChildren();
   const body = new FormData(); body.append("url", input.value.trim());
   try {
+    if (!API_BASE_URL && !IS_LOCAL_HOST) throw new Error("api_not_configured");
     const response = await fetch(apiUrl("/api/analyze-site-link"), { method: "POST", body });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.detail || "url_error");
+    if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : `http_${response.status}`);
     const levelText = { caution: "Atenção", attention: "Rever antes de abrir", no_obvious_signals: "Sem sinais estruturais óbvios" }[payload.risk_level] || "Resultado inconclusivo";
     const signals = Array.isArray(payload.signals) && payload.signals.length
       ? `<ul>${payload.signals.map((signal) => `<li><strong>${escapeHtml(signal.level === "caution" ? "Cuidado" : "Nota")}:</strong> ${escapeHtml(signal.message)}</li>`).join("")}</ul>`
       : "<p>Não foram encontrados sinais estruturais óbvios nesta ligação.</p>";
-    result.innerHTML = `<article class="audio-result-card site-link-result"><span class="analysis-eyebrow">Análise estrutural da ligação</span><h3>${escapeHtml(levelText)}</h3><dl><div><dt>Domínio</dt><dd>${escapeHtml(payload.domain || "—")}</dd></div><div><dt>Protocolo</dt><dd>${escapeHtml(String(payload.scheme || "—").toUpperCase())}</dd></div></dl>${signals}<p class="audio-disclaimer">${escapeHtml(payload.disclaimer || "A análise não confirma a segurança do site.")}</p></article>`;
+    const linkMascot = payload.risk_level === "caution" ? "think" : "trust";
+    result.innerHTML = `<article class="audio-result-card site-link-result"><span class="analysis-eyebrow">Análise estrutural da ligação</span><div class="mascot-reaction" data-mascot-state="${linkMascot}"><img src="/assets/ektheto-mascot-${linkMascot}.png" alt="" loading="lazy"><p>${linkMascot === "think" ? "Pára e confirma o domínio e a fonte antes de continuar." : "Não apareceram sinais óbvios; isto não garante que o site seja seguro."}</p></div><h3>${escapeHtml(levelText)}</h3><dl><div><dt>Domínio</dt><dd>${escapeHtml(payload.domain || "—")}</dd></div><div><dt>Protocolo</dt><dd>${escapeHtml(String(payload.scheme || "—").toUpperCase())}</dd></div></dl>${signals}<p class="audio-disclaimer">${escapeHtml(payload.disclaimer || "A análise não confirma a segurança do site.")}</p></article>`;
     status.textContent = "Análise da ligação concluída.";
   } catch (error) {
     const messages = { site_link_invalid: "Introduz uma ligação HTTP ou HTTPS válida.", site_link_credentials: "A ligação contém credenciais incorporadas. Remove-as antes de continuar.", site_link_not_public: "Este endereço aponta para uma rede privada e não pode ser verificado.", url_error: "Não foi possível interpretar esta ligação." };
-    status.textContent = error instanceof TypeError ? "Não foi possível contactar a API da EKTHETO. Confirma se a API local está ativa." : messages[error.message] || "Não foi possível analisar esta ligação.";
+    status.textContent = error instanceof TypeError ? "Não foi possível concluir. Tenta novamente." : messages[error.message] || "Não foi possível analisar esta ligação.";
   }
 }
 
 function renderProvenanceReport(report) {
   if (!report || typeof report !== "object") return "";
   const file = report.file || {};
+  const fieldLabels = {
+    camera_make: "Fabricante da câmara", camera_model: "Modelo da câmara", software: "Software",
+    captured_at: "Data de captura", gps_data_present: "Dados GPS presentes",
+    created_at: "Data de criação", modified_at: "Data de alteração", metadata_updated_at: "Data dos metadados",
+    digital_source_type: "Tipo de origem digital", object_name: "Nome do objeto", keywords: "Palavras-chave",
+    date_created: "Data de criação IPTC", time_created: "Hora de criação IPTC", creator: "Criador declarado",
+    creator_title: "Título do criador", city: "Cidade", region: "Região", country_code: "Código do país",
+    country: "País", headline: "Título", credit: "Crédito", source: "Origem declarada",
+    copyright: "Direitos de autor declarados", caption: "Legenda", writer: "Editor dos metadados",
+  };
   const sections = ["exif", "xmp", "iptc", "c2pa"].map((kind) => {
     const item = report.metadata?.[kind] || { status: "unknown" };
-    const state = { found: "Encontrado", absent: "EXIF ausente neste ficheiro", not_detected: "Nenhum campo reconhecido detetado", present_unparsed: "Presente; leitura detalhada pendente", not_checked: "Ainda não verificado", unknown: "Estado desconhecido" }[item.status] || "Estado desconhecido";
+    const state = {
+      found: "Campos lidos",
+      absent: kind === "exif" ? "EXIF ausente neste ficheiro" : "Ausente neste ficheiro",
+      not_detected: "Nenhum campo reconhecido detetado",
+      present_unparsed: "Presente; leitura detalhada pendente",
+      not_checked: "Ainda não verificado",
+      unknown: "Estado desconhecido",
+    }[item.status] || "Estado desconhecido";
     const fields = item.fields && typeof item.fields === "object"
-      ? Object.entries(item.fields).map(([key, value]) => `<div><dt>${escapeHtml(key.replaceAll("_", " "))}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")
+      ? Object.entries(item.fields).map(([key, value]) => `<div><dt>${escapeHtml(fieldLabels[key] || key.replaceAll("_", " "))}</dt><dd>${escapeHtml(Array.isArray(value) ? value.join(", ") : value)}</dd></div>`).join("")
       : "";
     return `<section class="provenance-source"><div class="provenance-source-heading"><h3>${kind.toUpperCase()}</h3><span>${state}</span></div>${fields ? `<dl>${fields}</dl>` : ""}</section>`;
   }).join("");
@@ -851,8 +1120,8 @@ function renderAnalyze() {
     <section class="page analyze-page">
       <span class="analysis-eyebrow">EKTHETO AI | MAIN DEEPFAKE TOOL</span>
       <h1>Detetar deepfakes</h1>
-      <p class="page-intro">Analisa imagem, video, audio ou uma ligacao direta. Procura rosto manipulado, conteudo visual gerado por IA e voz sintetica.</p>
-      <div class="analysis-mode-note"><strong>Verificacao multimidia</strong><span>Escolhe imagem, video, audio ou uma ligacao de imagem. As pontuacoes sao sinais, nao provas.</span></div>
+      <p class="page-intro">Analisa imagens ou uma ligação direta. A verificação de áudio e vídeo abrirá brevemente.</p>
+      <div class="analysis-mode-note"><strong>Verificação de imagem</strong><span>Escolhe uma imagem ou ligação. As pontuações são sinais, não provas. Áudio e vídeo abrirão brevemente.</span></div>
       <form id="image-form">
         <input id="image-input" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" />
         <label id="upload-zone" class="upload-zone" for="image-input" tabindex="0">
@@ -867,10 +1136,11 @@ function renderAnalyze() {
         <button id="metadata-button" class="secondary-button metadata-button" type="button" data-action="inspect-metadata" disabled>Ver metadados e proveniencia</button>
         <p class="metadata-privacy-note">A leitura de metadados fica no servidor da Ektheto e nao envia a imagem a fornecedores.</p>
         <div id="metadata-report" aria-live="polite"></div>
+        <p class="metadata-privacy-note">A imagem e analisada localmente no servidor EKTHETO. Não é enviada ao Sightengine.</p>
         <label class="gemini-consent"><input id="gemini-consent" type="checkbox" /><span><strong>Analise visual complementar com Gemini (opcional)</strong><small>Se ativares, a imagem tambem sera enviada ao Google.</small></span></label>
         <button id="analyze-button" class="primary-button analyze-button" type="submit" disabled>Detetar deepfake</button>
       </form>
-      <div class="upload-notes"><p class="format-note">JPG, JPEG, PNG, WEBP ou BMP | Ate 100 MB | 50 MP</p><p class="privacy-note">A analise principal envia a imagem ao Sightengine. A Ektheto nao guarda o ficheiro.</p></div>
+      <div class="upload-notes"><p class="format-note">JPG, JPEG, PNG, WEBP ou BMP | Ate 100 MB | 50 MP</p><p class="privacy-note">A análise principal é local no servidor EKTHETO. A imagem não é enviada ao fornecedor do modelo nem guardada pela EKTHETO.</p></div>
       ${resultHtml}
       ${renderVideoAnalysis()}
       ${renderAudioAnalysis()}
@@ -878,8 +1148,6 @@ function renderAnalyze() {
       ${renderTools()}
     </section>`;
   bindUpload();
-  bindAudioPreview();
-  bindVideoAnalysis();
   bindImageLinkAnalysis();
   document.querySelector("#image-form").addEventListener("submit", analyzeSelectedImage);
 }
@@ -1072,7 +1340,7 @@ function renderBusinessPage() {
       <article class="business-principle"><span class="business-kicker">REGRA DE CONFIANÇA</span><h2>Verificação não está à venda.</h2><p>Não vendemos dados pessoais nem posições nos resultados. Pagamento não altera vereditos, consenso ou destaque editorial. Publicidade, se existir, será identificada e separada.</p></article>
       <section class="business-scenario"><h2>Como avaliar a meta de 1 milhão</h2><p>Sem dados reais, qualquer número de lucro seria inventado. Acompanhar mensalmente:</p><div><span>Utilizadores ativos</span><strong>Alcance e retenção</strong></div><div><span>Partilhas por verificação</span><strong>Crescimento orgânico</strong></div><div><span>Custo médio por análise</span><strong>Viabilidade do gratuito</strong></div><div><span>Organizações e chamadas de API pagas</span><strong>Receita</strong></div><div><span>Receita menos custos totais</span><strong>Lucro</strong></div></section>
       <div class="business-readiness"><h2>Preparação comercial</h2><div><span>API para parceiros</span><strong>Base criada</strong></div><div><span>Feed de notícias e pesquisa</span><strong>Em funcionamento conforme fornecedores</strong></div><div><span>PostgreSQL persistente e tarefa agendada</span><strong>A configurar</strong></div><div><span>Pagamentos, planos e limites por cliente</span><strong>A implementar</strong></div><div><span>Auditoria independente e níveis de serviço</span><strong>Antes de vender em escala</strong></div></div>
-      <a class="business-api-link" href="${escapeHtml(apiUrl("/api/docs"))}" target="_blank" rel="noopener noreferrer">Ver documentação da API <span aria-hidden="true">↗</span></a>
+      <a class="business-api-link" href="${escapeHtml(apiUrl("/api/docs"))}" target="_blank" rel="noopener noreferrer">Ver documentação da API <span aria-hidden="true">?</span></a>
       <p class="news-privacy-note">Este ecrã apresenta uma proposta de negócio. Ainda não cobra pagamentos nem vende relatórios.</p>
     </section>`;
 }
@@ -1082,17 +1350,19 @@ async function renderNewsPage(loadFeed = true) {
     const response = await fetch(apiUrl("/api/news/config"));
     if (response.ok) {
       const config = await response.json();
-      NEWS_AUTO_REFRESH_MS = Math.max(60, Number(config.auto_refresh_interval_seconds) || 900) * 1000;
+      NEWS_AUTO_REFRESH_MS = 10 * 60 * 1000;
     }
   } catch { /* Keep safe local refresh defaults if the API is offline. */ }
-  const notices = readSessionList(NEWS_NOTIFICATIONS_KEY);
+  const notices = readPersistentList(NEWS_NOTIFICATIONS_KEY);
+  const notificationsSupported = "Notification" in window;
+  const notificationsEnabled = safeStorageGet(localStorage, NEWS_ALERTS_ENABLED_KEY) === "true" && notificationsSupported && Notification.permission === "granted";
   const videos = readSessionList(VIDEO_LINKS_KEY);
   if (loadFeed) {
-    queueMicrotask(() => runNewsSearch("latest", "ao"));
+    queueMicrotask(() => runNewsSearch(NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"], "ao", true));
     if (!newsAutoRefreshTimer) {
       newsAutoRefreshTimer = window.setInterval(() => {
         if (currentRoute === "noticias" && document.visibilityState === "visible") {
-          runNewsSearch("latest", "ao");
+          runNewsSearch(NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"], pageContent.querySelector("#news-hub-country")?.value || "ao");
         }
       }, NEWS_AUTO_REFRESH_MS);
     }
@@ -1102,24 +1372,17 @@ async function renderNewsPage(loadFeed = true) {
       ${pageHeading("Notícias, alertas e vídeos")}
       <p class="page-intro">As notícias do momento, reunidas com ligação à publicação original.</p>
       <nav class="news-section-nav" aria-label="Secoes de noticias">
-        <button type="button" class="is-active" data-market-latest aria-current="page">\u00daltimas</button>
-        <button type="button" data-market-query="Angola" data-market-region="ao">Angola</button>
-        <button type="button" data-market-query="Africa Angola" data-market-region="ao">\u00c1frica</button>
-        <button type="button" data-market-query="Uniao Europeia" data-market-region="world">Not\u00edcias UE</button>
-        <button type="button" data-market-query="Europa" data-market-region="world">Europa</button>
-        <button type="button" data-market-country="world">Mundo</button>
-        <button type="button" data-market-query="cybersecurity OR phishing OR ransomware OR cybercrime" data-market-region="world">Ciberseguran\u00e7a</button>
-        <button type="button" data-market-query="deepfake OR deepfakes OR scam OR voice cloning" data-market-region="world">Fraudes e deepfakes</button>
-        <button type="button" data-market-query="disinformation OR misinformation OR propaganda OR fact-checking" data-market-region="world">Desinforma\u00e7\u00e3o</button>
-        <button type="button" data-market-query="negocios economia Angola" data-market-region="ao">Neg\u00f3cios</button>
-        <button type="button" data-market-query="inteligencia artificial tecnologia" data-market-region="world">Tecnologia e IA</button>
-        <button type="button" data-market-query="saude Angola" data-market-region="ao">Sa\u00fade</button>
-        <button type="button" data-market-query="cultura Angola" data-market-region="ao">Cultura</button>
-        <button type="button" data-market-query="ambiente clima Africa" data-market-region="world">Ambiente</button>
+        <button type="button" class="is-active" data-market-topic="security" data-market-query="ciberseguranca OR phishing OR ransomware OR fraude online OR roubo de identidade OR hackathon" aria-current="page">Seguranca digital</button>
+        <button type="button" data-market-topic="cybersecurity" data-market-query="cybersecurity OR phishing OR ransomware OR cybercrime OR digital security">Ciberseguranca</button>
+        <button type="button" data-market-topic="onlinefraud" data-market-query="online fraud OR internet scams OR identity theft OR phishing">Fraudes e roubos online</button>
+        <button type="button" data-market-topic="hackathons" data-market-query="hackathon ciberseguranca tecnologia">Hackathons</button>
+        <button type="button" data-market-topic="technology" data-market-query="inteligencia artificial tecnologia seguranca digital">Tecnologia e IA</button>
+        <button type="button" data-market-country="world">Internacional</button>
         <div class="news-more">
           <button type="button" class="news-more-trigger" data-news-more aria-expanded="false" aria-haspopup="true">Mais <span aria-hidden="true">&#9662;</span></button>
           <div class="news-more-menu" role="menu" hidden>
             <button type="button" role="menuitem" data-news-tab="activity">Atividade <span class="news-tab-count">${notices.length}</span></button>
+            <button type="button" role="menuitem" data-news-tab="intel">Radar de seguran\u00e7a digital</button>
             <button type="button" role="menuitem" data-news-tab="videos">V\u00eddeos <span class="news-tab-count">${videos.length}</span></button>
             <button type="button" role="menuitem" data-route="analisar">Verificar uma imagem</button>
             <button type="button" role="menuitem" data-route="tutorial">Tutorial EKTHETO</button>
@@ -1127,33 +1390,75 @@ async function renderNewsPage(loadFeed = true) {
         </div>
       </nav>
       <section class="news-hub-panel" data-news-panel="news">
-        <header class="news-edition-heading"><div><span class="market-radar-kicker">EKTHETO · REDAÇÃO DIGITAL</span><h2>Últimas notícias</h2></div><div class="news-edition-actions"><span class="news-edition-updated" id="market-refresh-time">A atualizar</span><button class="secondary-button" type="button" data-action="refresh-news">Atualizar</button></div></header>
+        <header class="news-edition-heading"><div><span class="market-radar-kicker">EKTHETO · REDAÇÃO DIGITAL</span><h2>Seguran\u00e7a digital e tecnologia</h2></div><div class="news-edition-actions"><span class="news-edition-updated" id="market-refresh-time">A atualizar</span><button class="secondary-button" type="button" data-action="refresh-news">Atualizar</button></div></header>
         <p id="news-hub-status" class="news-hub-status" role="status" aria-live="polite"></p>
         <div id="news-hub-results" class="news-hub-results"><p class="news-loading-placeholder"><span class="news-loading-pulse" aria-hidden="true"></span>A carregar as notícias mais recentes...</p></div>
         <form class="news-search-form" id="news-hub-search">
           <label for="news-hub-query">Pesquisar not\u00edcias</label>
-          <div class="news-search-row"><input id="news-hub-query" name="query" type="search" maxlength="200" minlength="2" value="" placeholder="Ex.: elei\u00e7\u00f5es em Angola" required><button class="primary-button" type="submit">Pesquisar</button></div>
+          <div class="news-search-row"><input id="news-hub-query" name="query" type="search" maxlength="200" minlength="2" value="${escapeHtml(NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"])}" placeholder="Ex.: ciberseguranca e fraudes online" required><button class="primary-button" type="submit">Pesquisar</button></div>
           <label for="news-hub-country">País</label><select id="news-hub-country" name="country"><option value="ao">Angola</option><option value="br">Brasil</option><option value="pt">Portugal</option><option value="world">Internacional</option></select>
         </form>
         <article id="news-ai-panel" class="news-ai-action news-ai-panel" aria-labelledby="news-ai-title">
           <div class="news-ai-card-heading"><span>IA DA EKTHETO</span><strong id="news-ai-title">Análise das notícias</strong></div>
           <div id="news-ai-insight" aria-live="polite"><p class="news-ai-loading">A aguardar notícias para iniciar a análise…</p></div>
           <button id="news-ai-button" class="secondary-button" type="button" data-action="analyze-news-ai" disabled>A aguardar notícias</button>
-          <p>A IA usa as manchetes atuais para contextualizar a resposta; cada not?cia atualiza o contexto, n?o os pesos do modelo. A s?ntese n?o confirma factos; abre a fonte original.</p>
+          <p>A IA usa as manchetes atuais para contextualizar a resposta; cada notícia atualiza o contexto, não os pesos do modelo. A síntese n?o confirma factos; abre a fonte original.</p>
         </article>
+      </section>
+      <section class="news-hub-panel" data-news-panel="intel" hidden>
+        <div class="intel-dashboard">
+          <header class="intel-dashboard-heading">
+            <div><span class="intel-kicker">EKTHETO INTELLIGENCE / RADAR DIGITAL</span><h2>Radar de seguran\u00e7a digital</h2><p>Not\u00edcias atuais de fontes p\u00fablicas. Abre a fonte original para confirmar cada informa\u00e7\u00e3o.</p></div>
+            <span class="intel-live-state"><i aria-hidden="true"></i><span id="intel-feed-status">A aguardar fontes</span></span>
+          </header>
+          <nav class="intel-filters" aria-label="Categorias do radar">
+            <button type="button" class="is-active" data-intel-topic="all">Mais recentes</button>
+            <button type="button" data-intel-topic="cybersecurity">Ciberseguran\u00e7a</button>
+            <button type="button" data-intel-topic="technology">Tecnologia e IA</button>
+            <button type="button" data-intel-topic="quantum">Tecnologia qu\u00e2ntica</button>
+            <button type="button" data-intel-topic="hackathons">Hackathons</button>
+          </nav>
+          <div id="intel-results" class="intel-results"><p class="intel-empty">A carregar not\u00edcias de fontes p\u00fablicas...</p></div>
+          <p class="intel-disclaimer">Este radar n\u00e3o declara alertas verificados pela EKTHETO. S\u00e3o manchetes de terceiros; avalia a fonte, a data e o contexto antes de agir.</p>
+        </div>
       </section>
       <section class="news-hub-panel" data-news-panel="activity" hidden>
         <h2>Atividade recente</h2>
-        <div class="news-notification-list">${notices.length ? notices.map((item) => `<article class="news-notification"><span class="notification-dot" aria-hidden="true"></span><div><strong>${escapeHtml(item.query)}</strong><p>${item.count} resultado(s) encontrados ? ${escapeHtml(item.time)}</p></div></article>`).join("") : '<p class="empty-state">As consultas conclu?das aparecer?o aqui como atividade desta sess?o.</p>'}</div>
+        <div class="news-alert-create"><div><strong>Alertas de notícias</strong><p id="news-notification-status" aria-live="polite">${notificationsEnabled ? "Ativos enquanto a app estiver aberta." : notificationsSupported ? "Recebe um aviso quando a pesquisa encontrar notícias novas." : "Este navegador não suporta notificações."}</p></div><button class="secondary-button" type="button" data-action="toggle-news-notifications" ${notificationsSupported ? "" : "disabled"}>${notificationsEnabled ? "Desativar alertas" : "Ativar alertas"}</button></div>
+        <div class="news-notification-list">${notices.length ? notices.map((item) => `<article class="news-notification"><span class="notification-dot" aria-hidden="true"></span><div><strong>${escapeHtml(item.title || item.query || "Novas notícias")}</strong><p>${escapeHtml(item.source || "Pesquisa de notícias")} · ${escapeHtml(item.time || "")}</p></div></article>`).join("") : '<p class="empty-state">Ainda não há notificações. Ativa os alertas e mantém a app aberta para receber avisos de novas notícias.</p>'}</div>
       </section>
       <section class="news-hub-panel" data-news-panel="videos" hidden>
         <h2>Vídeos para verificar</h2>
         <p class="news-panel-note">Organiza ligações de vídeo para investigação. A EKTHETO ainda não analisa ficheiros de vídeo nem confirma a origem de um vídeo.</p>
         <form class="video-link-form" id="video-link-form"><label for="video-link-input">Ligação pública do vídeo</label><div class="news-search-row"><input id="video-link-input" name="videoUrl" type="url" inputmode="url" placeholder="https://…" required><button class="primary-button" type="submit">Guardar</button></div></form>
-        <div class="video-reference-list">${videos.length ? videos.map((item, index) => `<article class="video-reference"><span class="video-play-icon" aria-hidden="true">▶</span><div><strong>${escapeHtml(item.host)}</strong><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Abrir vídeo na fonte</a><small>Guardado nesta sessão</small></div><button type="button" class="video-remove" data-action="remove-video" data-video-index="${index}" aria-label="Remover ligação">×</button></article>`).join("") : '<p class="empty-state">Ainda não há ligações guardadas.</p>'}</div>
+        <div class="video-reference-list">${videos.length ? videos.map((item, index) => `<article class="video-reference"><span class="video-play-icon" aria-hidden="true">?</span><div><strong>${escapeHtml(item.host)}</strong><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Abrir vídeo na fonte</a><small>Guardado nesta sessão</small></div><button type="button" class="video-remove" data-action="remove-video" data-video-index="${index}" aria-label="Remover ligação">×</button></article>`).join("") : '<p class="empty-state">Ainda não há ligações guardadas.</p>'}</div>
       </section>
       <p class="news-privacy-note">A pesquisa consulta feeds RSS publicos de varias redacoes e o Google News. Cada manchete conserva o link da fonte original; as listas desta pagina ficam no armazenamento temporario da sessao.</p>
     </section>`;
+}
+
+function renderIntelFeed(payload) {
+  const entries = Object.entries(payload?.provedores || {});
+  const activeFeeds = entries.filter(([, result]) => result.estado === "ok").length;
+  const allArticles = entries.flatMap(([, result]) => result.artigos || []);
+  const unique = [...new Map(allArticles.map((article) => [article.url, article])).values()]
+    .sort((left, right) => newsDateTimestamp(right.data_publicacao) - newsDateTimestamp(left.data_publicacao));
+  const status = pageContent.querySelector("#intel-feed-status");
+  const language = getLanguage();
+  const statusText = language === "English"
+    ? `${unique.length} headlines · ${activeFeeds} active sources`
+    : language === "Espa\u00f1ol"
+      ? `${unique.length} titulares · ${activeFeeds} fuentes activas`
+      : `${unique.length} manchetes · ${activeFeeds} fontes ativas`;
+  if (status) status.textContent = statusText;
+  if (!unique.length) return '<p class="intel-empty">Sem manchetes correspondentes nas fontes consultadas. Experimenta outra categoria ou pesquisa.</p>';
+  return unique.slice(0, 30).map((article) => `
+    <article class="intel-story">
+      <div class="intel-story-meta"><span>NOT\u00cdCIA / ${escapeHtml(article.fonte || "Fonte p\u00fablica")}</span><time>${escapeHtml(formatNewsDate(article.data_publicacao))}</time></div>
+      <h3><a href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(article.titulo)}</a></h3>
+      ${article.description ? `<p>${escapeHtml(article.description)}</p>` : ""}
+      <a class="intel-source-link" href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">Abrir fonte original <span aria-hidden="true">\u2197</span></a>
+    </article>`).join("");
 }
 
 function showNewsPanel(panelName) {
@@ -1170,7 +1475,7 @@ function closeNewsMoreMenu() {
 }
 
 function activateNewsCategory(button) {
-  pageContent.querySelectorAll(".news-section-nav [data-market-latest], .news-section-nav [data-market-query], .news-section-nav [data-market-country]").forEach((item) => {
+  pageContent.querySelectorAll(".news-section-nav [data-market-latest], .news-section-nav [data-market-query], .news-section-nav [data-market-topic], .news-section-nav [data-market-country]").forEach((item) => {
     const active = item === button;
     item.classList.toggle("is-active", active);
     if (active) item.setAttribute("aria-current", "page");
@@ -1238,34 +1543,35 @@ function newsArticleMedia(article) {
 }
 
 function runNewsSearch(query, country = "ao", forceRefresh = false) {
-  const key = `${country}:${query.trim().toLowerCase()}`;
+  const idioma = SEARCH_LANGUAGE_CODES[getLanguage()] || "pt";
+  const key = `${idioma}:${country}:${query.trim().toLowerCase()}`;
   if (!forceRefresh && newsSearchInFlight.has(key)) return newsSearchInFlight.get(key);
-  const task = performNewsSearch(query, country, forceRefresh).finally(() => newsSearchInFlight.delete(key));
+  const task = performNewsSearch(query, country, forceRefresh, idioma).finally(() => newsSearchInFlight.delete(key));
   newsSearchInFlight.set(key, task);
   return task;
 }
 
-async function performNewsSearch(query, country = "ao", forceRefresh = false) {
+async function performNewsSearch(query, country = "ao", forceRefresh = false, idioma = SEARCH_LANGUAGE_CODES[getLanguage()] || "pt") {
   const requestVersion = ++newsSearchVersion;
   const status = pageContent.querySelector("#news-hub-status");
   const results = pageContent.querySelector("#news-hub-results");
   if (!status || !results) return;
-  const cacheKey = NEWS_CLIENT_CACHE_PREFIX + encodeURIComponent(`${country}:${query.trim().toLowerCase()}`);
+  const cacheKey = NEWS_CLIENT_CACHE_PREFIX + encodeURIComponent(`${idioma}:${country}:${query.trim().toLowerCase()}`);
   let localCache = null;
   try { localCache = JSON.parse(safeStorageGet(localStorage, cacheKey) || "null"); } catch { localCache = null; }
-  if (localCache?.payload && Date.now() - localCache.savedAt < NEWS_CLIENT_CACHE_TTL_MS) {
+  if (!forceRefresh && localCache?.payload && Date.now() - localCache.savedAt < NEWS_CLIENT_CACHE_TTL_MS) {
     latestNewsPayload = localCache.payload;
     results.innerHTML = renderNewsSearchResults(localCache.payload);
+    const cachedIntelResults = pageContent.querySelector("#intel-results");
+    if (cachedIntelResults) cachedIntelResults.innerHTML = renderIntelFeed(localCache.payload);
     const refreshedAt = pageContent.querySelector("#market-refresh-time");
     if (refreshedAt) refreshedAt.textContent = `Guardado ${new Date(localCache.savedAt).toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })}`;
     status.textContent = "A mostrar notícias guardadas enquanto verificamos atualizações.";
     const aiButton = pageContent.querySelector("#news-ai-button");
     const localCount = Object.values(localCache.payload.provedores || {}).reduce((sum, provider) => sum + (provider.artigos || []).length, 0);
     if (aiButton && localCount) { aiButton.disabled = false; aiButton.textContent = "Atualizar análise EKTHETO"; }
-    if (!forceRefresh && Date.now() - localCache.savedAt < NEWS_AUTO_REFRESH_MS) {
-      if (aiButton && localCount) void analyzeCurrentNews(aiButton);
-      return;
-    }
+    // Always validate cached headlines against the server when opening the page.
+    // A recent browser cache must not prevent the first news refresh.
   }
   latestNewsPayload = localCache?.payload || null;
   const aiButton = pageContent.querySelector("#news-ai-button");
@@ -1277,33 +1583,47 @@ async function performNewsSearch(query, country = "ao", forceRefresh = false) {
   try {
     const endpoint = apiUrl("/api/news/search");
     const headers = { "Content-Type": "application/json" };
-    const requestData = { tema: query.slice(0, 200), pais: country, limite: 5, force_refresh: forceRefresh };
-    let response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(requestData) });
-    let payload = await response.json();
-    // Older local/deployed backends reject force_refresh as an unknown field.
-    // Retry only this schema mismatch, without hiding other validation errors.
-    const unsupportedRefreshFlag = response.status === 422 && payload.detail?.some((item) =>
-      item.type === "extra_forbidden" && item.loc?.includes("force_refresh"));
-    if (unsupportedRefreshFlag) {
-      const { force_refresh: _unsupported, ...compatibleData } = requestData;
-      response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(compatibleData) });
+    // Keep the request inside the strictest supported API schema; some local
+    // and older production workers still cap this field at five articles.
+    const requestData = { tema: query.slice(0, 200), pais: country, idioma, limite: 10, force_refresh: forceRefresh };
+    const compatibleData = { ...requestData };
+    let response;
+    let payload;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      response = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(compatibleData), signal: AbortSignal.timeout(20000) });
       payload = await response.json();
+      if (response.status !== 422 || !Array.isArray(payload.detail)) break;
+      const limitError = payload.detail.find((item) => item.loc?.at(-1) === "limite" && ["less_than_equal", "greater_than_equal"].includes(item.type));
+      const allowedMax = Number(limitError?.ctx?.le);
+      if (limitError && Number.isFinite(allowedMax) && compatibleData.limite > allowedMax) {
+        compatibleData.limite = allowedMax;
+        continue;
+      }
+      if (limitError && Number.isFinite(Number(limitError.ctx?.ge)) && compatibleData.limite < Number(limitError.ctx.ge)) {
+        compatibleData.limite = Number(limitError.ctx.ge);
+        continue;
+      }
+      const unsupported = payload.detail.find((item) => item.type === "extra_forbidden")?.loc?.at(-1);
+      if (!["force_refresh", "idioma"].includes(unsupported) || !(unsupported in compatibleData)) break;
+      delete compatibleData[unsupported];
     }
-    if (!response.ok) throw new Error(payload.detail || "news_search_error");
+    if (!response.ok) {
+      const validationMessage = Array.isArray(payload.detail)
+        ? payload.detail.map((item) => item?.msg).filter(Boolean).join("; ")
+        : typeof payload.detail === "string" ? payload.detail : "";
+      throw new Error(validationMessage || "news_search_error");
+    }
     if (requestVersion !== newsSearchVersion || !results.isConnected) return;
     latestNewsPayload = payload;
     safeStorageSet(localStorage, cacheKey, JSON.stringify({ savedAt: Date.now(), payload }));
     results.innerHTML = renderNewsSearchResults(payload);
+    const intelResults = pageContent.querySelector("#intel-results");
+    if (intelResults) intelResults.innerHTML = renderIntelFeed(payload);
     const refreshTime = pageContent.querySelector("#market-refresh-time");
     if (refreshTime) refreshTime.textContent = `Consultado às ${new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })}`;
     const allArticles = Object.values(payload.provedores || {}).flatMap((provider) => provider.artigos || []);
     const count = new Set(allArticles.map((article) => article.url)).size;
-    const notices = readSessionList(NEWS_NOTIFICATIONS_KEY);
-    if (!notices.some((item) => item.query === query && item.cacheKey === cacheKey)) {
-      notices.unshift({ query, cacheKey, count, time: new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" }) });
-      saveSessionList(NEWS_NOTIFICATIONS_KEY, notices);
-      if (alertCount) alertCount.textContent = String(notices.length);
-    }
+    notifyNewArticles([...new Map(allArticles.map((article) => [article.url, article])).values()], query, cacheKey);
     if (aiButton && aiOutput) {
       if (count) {
         aiButton.disabled = false;
@@ -1320,11 +1640,21 @@ async function performNewsSearch(query, country = "ao", forceRefresh = false) {
     }
     if (count) status.textContent = "Pesquisa concluída. Abre um título para consultar a reportagem na fonte.";
     else if (Object.values(payload.provedores || {}).some((provider) => provider.estado === "ok")) status.textContent = "Pesquisa concluída; não foram encontradas notícias para este tema.";
-    else status.textContent = "As fontes não responderam. Consulta o estado das fontes e tenta novamente.";
+    else status.textContent = "As fontes de notícias estão temporariamente indisponíveis. Usa Atualizar para tentar de novo; o estado de cada fonte aparece abaixo.";
   } catch (error) {
     if (requestVersion !== newsSearchVersion || !status.isConnected) return;
     console.error("Could not search news.", error);
-    status.textContent = "Não foi possível consultar as notícias. Tenta novamente.";
+    const apiUnavailable = error?.name === "TypeError" || error?.name === "AbortError" || error?.name === "TimeoutError";
+    const detail = Array.isArray(error.message)
+      ? error.message.map((item) => item?.msg || item?.message || "").filter(Boolean).join("; ")
+      : typeof error.message === "string" ? error.message : "";
+    status.textContent = apiUnavailable
+      ? "Não foi possível atualizar as notícias. Tenta novamente."
+      : detail && !/[{}\[\]]/.test(detail)
+        ? `A consulta às notícias falhou: ${detail}`
+        : "A consulta às notícias falhou. Tenta novamente.";
+    if (localCache?.payload) results.innerHTML = renderNewsSearchResults(localCache.payload);
+    else results.innerHTML = '<p class="news-empty-message">Não foi possível obter notícias agora. Usa Atualizar para tentar de novo.</p>';
     if (aiOutput) aiOutput.innerHTML = '<p class="news-ai-loading">O serviço de notícias não respondeu. A IA da EKTHETO fica à espera de manchetes para analisar.</p>';
   }
 }
@@ -1342,7 +1672,7 @@ async function analyzeCurrentNews(button) {
   try {
     const response = await fetch(apiUrl("/api/news/insights"), {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tema: payload.tema, artigos: unique.map((article) => ({ titulo: article.titulo, fonte: article.fonte, data_publicacao: article.data_publicacao || null })) }),
+      body: JSON.stringify({ tema: payload.tema, idioma: SEARCH_LANGUAGE_CODES[getLanguage()] || "pt", artigos: unique.map((article) => ({ titulo: article.titulo, fonte: article.fonte, data_publicacao: article.data_publicacao || null })) }),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.detail || "news_insight_error");
@@ -1581,7 +1911,7 @@ function renderHelp() {
   pageContent.innerHTML = `
     <section class="page">
       ${pageHeading("Ajuda")}
-      <div class="ektheto-guide help-guide">${ekthetoMascot("wave")}<div><span>OLÁ, SOU A TÉ</span><strong>A tua guia na EKTHETO</strong><p>Vou mostrar-te onde encontrar notícias, pesquisar um tema e abrir as ferramentas de verificação.</p><button class="secondary-button" type="button" data-route="tutorial">Começar o tutorial</button></div></div>
+      <div class="ektheto-guide help-guide">${ekthetoMascot("teach")}<div><span>OLÁ, SOU A TÉ</span><strong>A tua guia na EKTHETO</strong><p>Vou mostrar-te onde encontrar notícias, pesquisar um tema e abrir as ferramentas de verificação.</p><button class="secondary-button" type="button" data-route="tutorial">Começar o tutorial</button></div></div>
       <article class="info-card"><h2>Como analisar uma imagem?</h2><p>Escolhe uma imagem e toca em Analisar. A imagem é enviada apenas para fazer a verificação.</p></article>
       <article class="info-card"><h2>O que significa Ektheto?</h2><p>A Ektheto procura sinais na imagem e ajuda-te a investigar cada detalhe.</p></article>
       <article class="info-card"><h2>O meu histórico fica guardado?</h2><p>Não. O histórico fica só nesta sessão e desaparece quando fechas o separador.</p></article>
@@ -1591,8 +1921,8 @@ function renderHelp() {
 
 function renderTutorial(step = tutorialStep) {
   const steps = [
-    { title: "Começa pelo verificador", copy: "A página inicial da EKTHETO procura sinais de deepfake em imagens, vídeos e áudios. As pontuações são estimativas, não provas.", pose: "wave", example: '<span class="tutorial-example-tag">EKTHETO AI</span><span>Verificador de deepfakes</span>' },
-    { title: "Analisa uma imagem", copy: "Escolhe uma imagem para procurar sinais de geração por IA e manipulação facial. A imagem é enviada ao serviço de análise para esta verificação.", pose: "point", example: '<span>Seleciona um ficheiro e inicia a análise.</span>' },
+    { title: "Começa pelo verificador", copy: "A página inicial da EKTHETO procura sinais de conteúdo gerado por IA em imagens. A verificação de áudio e vídeo abrirá brevemente.", pose: "wave", example: '<span class="tutorial-example-tag">EKTHETO AI</span><span>Verificador de imagens</span>' },
+    { title: "Analisa uma imagem", copy: "O modo local procura sinais experimentais de geração por IA; não deteta manipulação facial. A imagem é enviada ao servidor EKTHETO para esta verificação.", pose: "point", example: '<span>Seleciona um ficheiro e inicia a análise.</span>' },
     { title: "Consulta os metadados", copy: "A ficha mostra dados técnicos e proveniência disponível. Metadados podem ser removidos ou alterados; a ausência deles não prova que a imagem seja original.", pose: "magnify", example: '<span class="tutorial-example-tag">PROVENIÊNCIA</span><span>EXIF · XMP · hash · C2PA</span>' },
     { title: "Verifica um vídeo", copy: "O vídeo é analisado por amostragem de frames. Uma manipulação curta pode não aparecer nos frames examinados.", pose: "point", example: '<span>Frames analisados · sinais de manipulação</span>' },
     { title: "Verifica um áudio", copy: "A análise procura sinais de voz sintética. A transcrição opcional é separada e não confirma a identidade de quem fala.", pose: "wave", example: '<span>Deteção de voz sintética · transcrição opcional</span>' },
@@ -1605,14 +1935,17 @@ function renderTutorial(step = tutorialStep) {
       ${pageHeading("Tutorial", "ajuda", "Voltar para Ajuda")}
       <p class="tutorial-progress">GUIA DA TÉ · Passo ${tutorialStep + 1} de ${steps.length}</p>
       <div class="page-dots" aria-label="Passos do tutorial">${steps.map((_, index) => `<span class="${index === tutorialStep ? "active" : ""}"></span>`).join("")}</div>
-      <div class="ektheto-guide tutorial-guide">${ekthetoMascot(current.pose)}<div><span>A TÉ EXPLICA</span><strong>${current.title}</strong><p>${current.copy}</p><div class="tutorial-example">${current.example}</div></div></div>
+      <div class="ektheto-guide tutorial-guide">${ekthetoMascot(["teach", "study", "study", "think", "think", "warning"][tutorialStep])}<div><span>A TÉ EXPLICA</span><strong>${current.title}</strong><p>${current.copy}</p><div class="tutorial-example">${current.example}</div></div></div>
       <div class="tutorial-controls"><button class="secondary-button" type="button" data-tutorial-action="back" ${tutorialStep === 0 ? "disabled" : ""}>Recuar</button><button class="primary-button" type="button" data-tutorial-action="next">${tutorialStep === steps.length - 1 ? "Concluir" : "Seguinte"}</button></div>
       <button class="tutorial-skip" type="button" data-tutorial-action="skip">Pular tutorial</button>
       <button class="tutorial-skip" type="button" data-tutorial-action="spotlight">Experimentar o guia com iluminação</button>
     </section>`;
+  window.scrollTo(0, 0);
 }
 
 function ekthetoMascot(pose = "wave") {
+  const image = { teach: "teach", celebrate: "celebrate", study: "study", think: "think", warning: "support", angola: "angola", trust: "trust" }[pose];
+  if (image) return `<img class="ektheto-mascot mascot-image mascot-${pose}" src="/assets/ektheto-mascot-${image}.png" alt="Té, mascote-guia da EKTHETO" loading="lazy">`;
   const arm = pose === "point" ? '<path class="mascot-arm" d="M118 137 155 117l20 2"/><path d="m174 119 14-7-4 12z"/>' : pose === "magnify" ? '<path class="mascot-arm" d="m119 139 21-7"/><circle cx="157" cy="122" r="14"/><path d="m167 133 10 10"/>' : '<path class="mascot-arm mascot-wave" d="m119 139 14-28 7-12"/><path d="m135 99-1-12m7 10 5-10m-12 12-9-7"/>';
   return `<svg class="ektheto-mascot mascot-${pose}" viewBox="0 0 200 190" role="img" aria-label="Té, mascote-guia da EKTHETO"><defs><linearGradient id="mascotGlass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c8efff"/></linearGradient></defs><ellipse cx="99" cy="176" rx="52" ry="8" fill="#15232d" opacity=".13"/><path d="M54 112q0-39 45-39t46 39v35H54z" fill="#14232e"/><path d="M67 135h63v17q0 10-10 10H77q-10 0-10-10z" fill="#f5b800"/><path d="M81 151h35" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M57 54q0-34 42-34t42 34v34q0 32-42 32T57 88z" fill="url(#mascotGlass)" stroke="#14232e" stroke-width="5"/><path d="M67 59q31-23 65 0" fill="none" stroke="#79c9ec" stroke-width="4" stroke-linecap="round"/><ellipse cx="84" cy="77" rx="5" ry="8" fill="#14232e"/><ellipse cx="113" cy="77" rx="5" ry="8" fill="#14232e"/><path d="M88 96q12 12 24 0" fill="none" stroke="#14232e" stroke-width="4" stroke-linecap="round"/><path d="M64 124 43 145l14 10 22-19m53-12 20 16-12 14-22-12" fill="#14232e"/><path class="mascot-arm" d="${arm.match(/d="([^"]+)"/)[1]}" fill="none" stroke="#14232e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>${arm.replace(/<path class="mascot-arm"[^>]*\/>/, "")}<circle cx="100" cy="10" r="7" fill="#f5b800"/><path d="M100 13v8" stroke="#14232e" stroke-width="4" stroke-linecap="round"/></svg>`;
 }
@@ -1621,13 +1954,13 @@ function startInteractiveTutorial() {
   if (document.querySelector("#interactive-tutorial") || appShell.hidden) return;
   if (currentRoute !== "analisar") showApp("analisar");
   const steps = [
-    { selector: ".analysis-mode-note", title: "1 · Verificador de deepfakes", text: "Este é o ponto de partida da EKTHETO. As análises procuram sinais em imagens, vídeos e áudio; as pontuações são estimativas, não provas.", pose: "wave" },
-    { selector: "#upload-zone", title: "2 · Imagem", text: "Aqui escolhes a imagem para analisar. Termina primeiro este guia; depois seleciona o ficheiro para procurar sinais de geração por IA ou manipulação facial.", pose: "point" },
-    { selector: "#metadata-button", title: "3 · Metadados e proveniência", text: "Depois de escolheres uma imagem, lê os metadados e o hash do ficheiro. Metadados ausentes não provam que uma imagem seja original.", pose: "magnify" },
-    { selector: ".video-deepfake-tool", title: "4 · Vídeo", text: "A EKTHETO analisa frames amostrados para procurar sinais de rosto manipulado ou imagem gerada. Manipulações breves podem passar despercebidas.", pose: "point" },
-    { selector: ".audio-analysis", title: "5 · Áudio", text: "A verificação procura sinais de voz sintética. A transcrição é opcional e separada; nenhuma das duas confirma quem falou nem a autenticidade do áudio.", pose: "wave" },
-    { selector: ".image-link-tool", title: "6 · Sites e ligações", text: "Esta ferramenta verifica sinais na estrutura do endereço do site. A EKTHETO não abre a página nem garante que seja segura.", pose: "magnify" },
-    { selector: "#menu-button", title: "7 · Notícias e outras áreas", text: "O menu leva-te às notícias, pesquisas e restantes ferramentas. Consulta sempre a fonte original e trata os resultados como pistas para investigar.", pose: "wave" },
+    { selector: ".analysis-mode-note", title: "1 · Verificador de imagens", text: "Este é o ponto de partida da EKTHETO. A verificação de imagem procura sinais de conteúdo gerado por IA. Áudio e vídeo abrirão brevemente.", pose: "teach" },
+    { selector: "#upload-zone", title: "2 · Imagem", text: "Aqui escolhes a imagem para analisar. Termina primeiro este guia; depois seleciona o ficheiro para procurar sinais experimentais de geração por IA. O modo local não deteta manipulação facial.", pose: "study" },
+    { selector: "#metadata-button", title: "3 · Metadados e proveniência", text: "Depois de escolheres uma imagem, lê os metadados e o hash do ficheiro. Metadados ausentes não provam que uma imagem seja original.", pose: "study" },
+    { selector: ".video-deepfake-tool", title: "4 · Vídeo", text: "A EKTHETO analisa frames amostrados para procurar sinais de imagem gerada por IA. Não deteta manipulação facial nem áudio; alterações breves podem passar despercebidas.", pose: "think" },
+    { selector: ".audio-analysis", title: "5 · Áudio", text: "A verificação procura sinais de voz sintética. A transcrição é opcional e separada; nenhuma das duas confirma quem falou nem a autenticidade do áudio.", pose: "think" },
+    { selector: ".image-link-tool", title: "6 · Sites e ligações", text: "Esta ferramenta verifica sinais na estrutura do endereço do site. A EKTHETO não abre a página nem garante que seja segura.", pose: "warning" },
+    { selector: "#menu-button", title: "7 · Notícias e outras áreas", text: "O menu leva-te às notícias, pesquisas e restantes ferramentas. Consulta sempre a fonte original e trata os resultados como pistas para investigar.", pose: "angola" },
   ];
   let index = 0;
   let activeTarget = null;
@@ -1636,13 +1969,16 @@ function startInteractiveTutorial() {
   const overlay = document.createElement("div");
   overlay.id = "interactive-tutorial";
   overlay.className = "interactive-tutorial";
-  overlay.innerHTML = '<div class="tutorial-glow-spot" aria-hidden="true"></div><section class="tutorial-3d-card" role="dialog" aria-modal="true" aria-labelledby="interactive-tutorial-title"><div class="tutorial-mascot-wrap"></div><div class="tutorial-bubble"><span class="tutorial-3d-kicker">A TÉ EXPLICA</span><p class="tutorial-3d-progress"></p><h2 id="interactive-tutorial-title"></h2><p class="tutorial-3d-copy"></p><div class="tutorial-3d-controls"><button type="button" class="tutorial-3d-skip">Ignorar</button><button type="button" class="tutorial-3d-next">Seguinte</button></div></div></section>';
+  overlay.innerHTML = '<div class="tutorial-glow-spot" aria-hidden="true"></div><section class="tutorial-3d-card" role="dialog" aria-modal="true" aria-labelledby="interactive-tutorial-title" aria-describedby="interactive-tutorial-copy"><button type="button" class="tutorial-mascot-wrap" aria-label="A Té cumprimenta-te"></button><div class="tutorial-bubble"><span class="tutorial-3d-kicker">A TÉ EXPLICA</span><p class="tutorial-3d-progress" aria-live="polite"></p><h2 id="interactive-tutorial-title"></h2><p id="interactive-tutorial-copy" class="tutorial-3d-copy"></p><div class="tutorial-3d-controls"><button type="button" class="tutorial-3d-back">Voltar</button><button type="button" class="tutorial-3d-skip">Ignorar</button><button type="button" class="tutorial-3d-next">Seguinte</button></div></div></section>';
   document.body.append(overlay);
   appShell.inert = true;
   const spotlight = overlay.querySelector(".tutorial-glow-spot");
-  const card = overlay.querySelector(".tutorial-3d-card");
   const positionSpotlight = () => {
     if (!overlay.isConnected || !activeTarget?.isConnected) return;
+    if (window.visualViewport) {
+      overlay.style.setProperty("--tutorial-vh", `${window.visualViewport.height}px`);
+      overlay.style.setProperty("--tutorial-vv-top", `${window.visualViewport.offsetTop}px`);
+    }
     const rect = activeTarget.getBoundingClientRect();
     const width = Math.min(window.innerWidth - 14, rect.width + 16);
     const height = Math.min(window.innerHeight - 14, rect.height + 16);
@@ -1652,29 +1988,32 @@ function startInteractiveTutorial() {
     spotlight.style.left = `${left}px`;
     spotlight.style.width = `${width}px`;
     spotlight.style.height = `${height}px`;
-    card.classList.toggle("tutorial-card-top", rect.top + rect.height / 2 > window.innerHeight / 2);
   };
   const update = () => {
     const step = steps[index];
     if (currentRoute !== "analisar") showApp("analisar");
     activeTarget = document.querySelector(step.selector) || document.querySelector(".page-content");
-    activeTarget?.scrollIntoView({ block: "center", behavior: "smooth" });
-    window.setTimeout(positionSpotlight, 260);
+    activeTarget?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    window.requestAnimationFrame(positionSpotlight);
     overlay.querySelector(".tutorial-3d-progress").textContent = `PASSO ${index + 1} DE ${steps.length}`;
     overlay.querySelector("#interactive-tutorial-title").textContent = step.title;
     overlay.querySelector(".tutorial-3d-copy").textContent = step.text;
-    overlay.querySelector(".tutorial-mascot-wrap").innerHTML = ekthetoMascot(step.pose);
+    const mascot = overlay.querySelector(".tutorial-mascot-wrap");
+    mascot.innerHTML = ekthetoMascot(step.pose);
+    mascot.classList.remove("mascot-reacting");
     overlay.querySelector(".tutorial-3d-next").textContent = index === steps.length - 1 ? "Concluir" : "Seguinte";
-    card.classList.remove("tutorial-card-enter");
-    void card.offsetWidth;
-    card.classList.add("tutorial-card-enter");
+    const backButton = overlay.querySelector(".tutorial-3d-back");
+    backButton.disabled = index === 0;
   };
   const finish = () => {
     safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "seen");
     overlay.remove();
     appShell.inert = appWasInert;
     window.removeEventListener("resize", positionSpotlight);
+    window.removeEventListener("scroll", positionSpotlight, true);
     window.removeEventListener("orientationchange", positionSpotlight);
+    window.visualViewport?.removeEventListener("resize", positionSpotlight);
+    window.visualViewport?.removeEventListener("scroll", positionSpotlight);
     window.removeEventListener("keydown", onKeyDown);
     if (previousFocus?.isConnected && !previousFocus.closest("[hidden]")) previousFocus.focus();
   };
@@ -1682,18 +2021,43 @@ function startInteractiveTutorial() {
     if (event.key === "Escape") { event.preventDefault(); finish(); return; }
     if (event.key !== "Tab") return;
     const buttons = [...overlay.querySelectorAll("button:not([hidden]):not(:disabled)")];
+    if (!overlay.contains(document.activeElement)) { event.preventDefault(); buttons[0]?.focus(); return; }
     const first = buttons[0], last = buttons[buttons.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   };
+  overlay.querySelector(".tutorial-mascot-wrap").addEventListener("click", (event) => {
+    const mascot = event.currentTarget;
+    mascot.classList.remove("mascot-reacting");
+    void mascot.offsetWidth;
+    mascot.classList.add("mascot-reacting");
+    window.setTimeout(() => mascot.classList.remove("mascot-reacting"), 700);
+  });
   overlay.querySelector(".tutorial-3d-next").addEventListener("click", () => {
     if (index >= steps.length - 1) return finish();
     index += 1;
     update();
   });
+  overlay.querySelector(".tutorial-3d-back").addEventListener("click", () => {
+    if (index === 0) return;
+    index -= 1;
+    update();
+  });
   overlay.querySelector(".tutorial-3d-skip").addEventListener("click", finish);
   window.addEventListener("resize", positionSpotlight, { passive: true });
+  window.addEventListener("scroll", positionSpotlight, { passive: true, capture: true });
   window.addEventListener("orientationchange", positionSpotlight, { passive: true });
+  window.visualViewport?.addEventListener("resize", positionSpotlight, { passive: true });
+  window.visualViewport?.addEventListener("scroll", positionSpotlight, { passive: true });
+  overlay.addEventListener("touchstart", (event) => { overlay.dataset.touchStartX = String(event.changedTouches[0]?.clientX ?? 0); }, { passive: true });
+  overlay.addEventListener("touchend", (event) => {
+    if (event.target.closest(".tutorial-3d-controls button")) return;
+    const startX = Number(overlay.dataset.touchStartX);
+    const delta = (event.changedTouches[0]?.clientX ?? startX) - startX;
+    if (Math.abs(delta) < 70) return;
+    if (delta < 0 && index < steps.length - 1) { index += 1; update(); }
+    else if (delta > 0 && index > 0) { index -= 1; update(); }
+  }, { passive: true });
   window.addEventListener("keydown", onKeyDown);
   update();
   overlay.querySelector(".tutorial-3d-next").focus();
@@ -1714,7 +2078,9 @@ function renderSettings() {
     <section class="page">
       ${pageHeading("Definições")}
       <button class="settings-item" type="button" data-route="idioma"><strong>Idioma</strong><span>${getLanguage()} · Escolhe o idioma</span></button>
+      <div class="settings-item theme-setting"><div><strong>Tema</strong><span>Escolhe entre preto e branco.</span></div><div class="theme-options" role="group" aria-label="Tema da aplicação"><button type="button" data-set-theme="light" aria-pressed="${document.documentElement.dataset.theme !== "dark"}">Branco</button><button type="button" data-set-theme="dark" aria-pressed="${document.documentElement.dataset.theme === "dark"}">Preto</button></div></div>
       <button class="settings-item" type="button" data-route="historico"><strong>Histórico da sessão</strong><span>Ver ou limpar o histórico</span></button>
+      <form id="feedback-form" class="feedback-form"><h2>Feedback e acessibilidade</h2><p>Conta-nos o que dificultou a utilização, especialmente em telemóveis. Guardamos apenas esta mensagem e a área escolhida, cifradas; não pedimos nome, contacto nem ficheiros.</p><label for="feedback-area">Área</label><select id="feedback-area" name="area"><option value="mobile">Utilização no telemóvel</option><option value="navigation">Navegação</option><option value="audio">Verificação de áudio</option><option value="video">Verificação de vídeo</option><option value="image">Verificação de imagem</option><option value="links">Verificação de ligações</option><option value="other">Outra</option></select><label for="feedback-rating">Avaliação opcional (1 a 5)</label><select id="feedback-rating" name="rating"><option value="">Sem avaliação</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select><label for="feedback-message">O que podemos melhorar?</label><textarea id="feedback-message" name="message" minlength="5" maxlength="2000" required></textarea><label class="audio-consent"><input name="consent" type="checkbox" required /><span>Concordo em enviar este feedback à EKTHETO para melhorar a aplicação.</span></label><button class="primary-button" type="submit">Enviar feedback</button><p id="feedback-status" role="status" aria-live="polite"></p></form>
       <button class="primary-button page-action" type="button" data-route="analisar">Voltar para Analisar imagem</button>
     </section>`;
 }
@@ -1807,19 +2173,58 @@ window.addEventListener("storage", (event) => {
 document.querySelector("#cover-language").addEventListener("change", (event) => {
   safeStorageSet(localStorage, LANGUAGE_KEY, event.currentTarget.value);
   applyTranslations();
+  if (!onboarding.hidden) showSlide(slideIndex);
 });
 
 pageContent.addEventListener("click", (event) => {
+  const themeChoice = event.target.closest("[data-set-theme]");
+  if (themeChoice) {
+    const theme = themeChoice.dataset.setTheme;
+    safeStorageSet(localStorage, THEME_KEY, theme);
+    applyColorTheme(theme);
+    renderSettings();
+    return;
+  }
+  const notificationsButton = event.target.closest('[data-action="toggle-news-notifications"]');
+  if (notificationsButton) {
+    const status = pageContent.querySelector("#news-notification-status");
+    const enabled = safeStorageGet(localStorage, NEWS_ALERTS_ENABLED_KEY) === "true" && Notification.permission === "granted";
+    if (enabled) {
+      safeStorageSet(localStorage, NEWS_ALERTS_ENABLED_KEY, "false");
+      notificationsButton.textContent = "Ativar alertas";
+      if (status) status.textContent = "Alertas desativados.";
+      return;
+    }
+    notificationsButton.disabled = true;
+    Promise.resolve(Notification.permission === "default" ? Notification.requestPermission() : Notification.permission)
+      .then((permission) => {
+        if (permission === "granted") {
+          safeStorageSet(localStorage, NEWS_ALERTS_ENABLED_KEY, "true");
+          notificationsButton.textContent = "Desativar alertas";
+          if (status) status.textContent = "Alertas ativos enquanto a app estiver aberta. Mantém a página aberta para receber notícias novas.";
+          const test = new Notification("Alertas EKTHETO ativos", { body: "Vamos avisar quando a pesquisa encontrar notícias novas.", icon: "/assets/icon-192.png", tag: "ektheto-notification-test" });
+          window.setTimeout(() => test.close(), 5000);
+        } else if (status) status.textContent = permission === "denied" ? "Permissão bloqueada pelo navegador. Altera-a nas definições do site." : "Não foi possível ativar as notificações.";
+      })
+      .catch(() => { if (status) status.textContent = "Este navegador não conseguiu ativar as notificações."; })
+      .finally(() => { if (notificationsButton.isConnected) notificationsButton.disabled = false; });
+    return;
+  }
   const diagnoseButton = event.target.closest('[data-action="diagnose-news"]');
   if (diagnoseButton) {
     const output = diagnoseButton.parentElement.querySelector(".news-diagnostic-results");
+    if (!API_BASE_URL && !IS_LOCAL_HOST) {
+      if (output) output.textContent = "A API de notícias não está configurada neste frontend.";
+      return;
+    }
     diagnoseButton.disabled = true;
     diagnoseButton.textContent = "A verificar DNS, ligação e feeds…";
     if (output) output.textContent = "A testar as fontes públicas a partir do servidor EKTHETO…";
-    fetch(apiUrl("/api/news/diagnostics"), { method: "POST" })
+    fetch(apiUrl("/api/news/diagnostics"), { method: "POST", cache: "no-store" })
       .then(async (response) => {
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.detail || "diagnostic_error");
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : `http_${response.status}`);
+        if (!Array.isArray(result.results)) throw new Error("invalid_diagnostic_response");
         if (output) {
           const labels = { google_news_rss: "Google Noticias", euronews: "Euronews", bbc_world: "BBC News", un_news_pt: "ONU News", africanews: "Africanews", le_monde_africa: "Le Monde", npr: "NPR News" };
           const states = { operational: "Operacional", degraded: "Degradado", unavailable: "Indisponível", not_configured: "Não configurado", not_tested: "Não verificado" };
@@ -1828,7 +2233,7 @@ pageContent.addEventListener("click", (event) => {
           output.innerHTML = `<div class="news-diagnostic-grid">${result.results.map((item) => `<article><strong>${escapeHtml(labels[item.provider] || item.provider)}</strong><span>${escapeHtml(states[item.status] || "Estado desconhecido")}</span><small>DNS ${escapeHtml(stages[item.dns] || "Não testado")} · TCP ${escapeHtml(stages[item.connection] || "Não testado")} · TLS ${escapeHtml(stages[item.tls] || "Não testado")}</small><small>HTTP ${escapeHtml(item.http_status ?? "—")} · leitura ${escapeHtml(stages[item.parsing] || (item.parsing === "success" ? "OK" : item.parsing === "failure" ? "Falhou" : "Não testada"))} · ${Number(item.articles_received) || 0} artigo(s) · ${Number(item.response_time_ms) || 0} ms</small>${item.error ? `<small>${escapeHtml(errors[item.error] || "Diagnóstico incompleto.")}</small>` : ""}</article>`).join("")}</div>`;
         }
       })
-      .catch(() => { if (output) output.textContent = "Não foi possível concluir o diagnóstico a partir do servidor. Tenta novamente."; })
+      .catch((error) => { if (output) output.textContent = error instanceof TypeError ? "Não foi possível contactar a API. Confirma se o servidor está ativo." : `O diagnóstico falhou (${error.message}). Tenta novamente.`; })
       .finally(() => { if (diagnoseButton.isConnected) { diagnoseButton.disabled = false; diagnoseButton.textContent = "Diagnosticar ligação das fontes"; } });
     return;
   }
@@ -1838,9 +2243,9 @@ pageContent.addEventListener("click", (event) => {
       refreshNewsButton.disabled = true;
       const originalLabel = refreshNewsButton.textContent;
       refreshNewsButton.textContent = "A atualizar…";
-      void runNewsSearch("latest", pageContent.querySelector("#news-hub-country")?.value || "ao", true)
+      void runNewsSearch(pageContent.querySelector("#news-hub-query")?.value || NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"], pageContent.querySelector("#news-hub-country")?.value || "ao", true)
         .finally(() => { if (refreshNewsButton.isConnected) { refreshNewsButton.disabled = false; refreshNewsButton.textContent = originalLabel; } });
-    } else runNewsSearch("latest", pageContent.querySelector("#news-hub-country")?.value || "ao", true);
+    } else runNewsSearch(pageContent.querySelector("#news-hub-query")?.value || NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"], pageContent.querySelector("#news-hub-country")?.value || "ao", true);
     return;
   }
   const moreButton = event.target.closest("[data-news-more]");
@@ -1851,12 +2256,15 @@ pageContent.addEventListener("click", (event) => {
     if (menu) menu.hidden = expanded;
     return;
   }
-  const latestCategory = event.target.closest("[data-market-latest]");
-  if (latestCategory) {
-    activateNewsCategory(latestCategory);
+  const intelTopic = event.target.closest("[data-intel-topic]");
+  if (intelTopic) {
+    const topic = intelTopic.dataset.intelTopic;
+    pageContent.querySelectorAll("[data-intel-topic]").forEach((button) => button.classList.toggle("is-active", button === intelTopic));
     closeNewsMoreMenu();
-    showNewsPanel("news");
-    runNewsSearch("latest", pageContent.querySelector("#news-hub-country")?.value || "ao");
+    showNewsPanel("intel");
+    const idioma = SEARCH_LANGUAGE_CODES[getLanguage()] || "pt";
+    const query = topic === "all" ? NEWS_TOPIC_QUERIES.security[idioma] : NEWS_TOPIC_QUERIES[topic]?.[idioma];
+    runNewsSearch(query || NEWS_TOPIC_QUERIES.security[idioma], pageContent.querySelector("#news-hub-country")?.value || "ao");
     return;
   }
   const analyzeNewsButton = event.target.closest('[data-action="analyze-news-ai"]');
@@ -1866,8 +2274,9 @@ pageContent.addEventListener("click", (event) => {
   }
   const marketTopic = event.target.closest("[data-market-query]");
   if (marketTopic) {
-    const query = marketTopic.dataset.marketQuery;
-    const country = marketTopic.dataset.marketRegion || pageContent.querySelector("#news-hub-country")?.value || "ao";
+    const idioma = SEARCH_LANGUAGE_CODES[getLanguage()] || "pt";
+    const query = NEWS_TOPIC_QUERIES[marketTopic.dataset.marketTopic]?.[idioma] || marketTopic.dataset.marketQuery;
+    const country = pageContent.querySelector("#news-hub-country")?.value || "ao";
     const countrySelect = pageContent.querySelector("#news-hub-country");
     if (countrySelect) countrySelect.value = country;
     activateNewsCategory(marketTopic);
@@ -1886,14 +2295,18 @@ pageContent.addEventListener("click", (event) => {
     activateNewsCategory(marketCountry);
     closeNewsMoreMenu();
     showNewsPanel("news");
-    runNewsSearch("latest", country);
+    const query = NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"];
+    const input = pageContent.querySelector("#news-hub-query");
+    if (input) input.value = query;
+    runNewsSearch(query, country);
     return;
   }
   const newsTab = event.target.closest("[data-news-tab]");
   if (newsTab) {
     const selected = newsTab.dataset.newsTab;
     closeNewsMoreMenu();
-        showNewsPanel(selected);
+    showNewsPanel(selected);
+    if (selected === "intel" && !latestNewsPayload) runNewsSearch(NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"], pageContent.querySelector("#news-hub-country")?.value || "ao");
     return;
   }
   const removeVideoButton = event.target.closest('[data-action="remove-video"]');
@@ -1924,7 +2337,11 @@ pageContent.addEventListener("click", (event) => {
       window.setTimeout(startInteractiveTutorial, 250);
     }
     else if (action === "back") renderTutorial(tutorialStep - 1);
-    else if (action === "skip" || tutorialStep === 5) {
+    else if (action === "skip") {
+      safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "seen");
+      showApp("analisar");
+    }
+    else if (action === "next" && tutorialStep === 5) {
       safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "seen");
       showApp("analisar");
     }
@@ -1947,6 +2364,29 @@ pageContent.addEventListener("click", (event) => {
     safeStorageSet(localStorage, LANGUAGE_KEY, languageButton.dataset.language);
     showApp("idioma");
     return;
+  }
+});
+
+pageContent.addEventListener("submit", async (event) => {
+  const form = event.target.closest("#feedback-form");
+  if (!form) return;
+  event.preventDefault();
+  const status = form.querySelector("#feedback-status");
+  const button = form.querySelector('button[type="submit"]');
+  const rating = form.elements.rating.value;
+  const payload = { area: form.elements.area.value, rating: rating ? Number(rating) : null, message: form.elements.message.value.trim(), consent: form.elements.consent.checked };
+  button.disabled = true;
+  status.textContent = "A enviar feedback...";
+  try {
+    const response = await fetch(apiUrl("/api/feedback"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.detail || "feedback_error");
+    form.reset();
+    status.textContent = "Obrigado. O feedback foi guardado de forma cifrada.";
+  } catch {
+    status.textContent = "Não foi possível guardar o feedback. Tenta novamente mais tarde.";
+  } finally {
+    button.disabled = false;
   }
 });
 
@@ -1974,6 +2414,13 @@ pageContent.addEventListener("submit", (event) => {
       input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
     }
   }
+});
+
+pageContent.addEventListener("change", (event) => {
+  if (event.target.id !== "news-hub-country") return;
+  const query = pageContent.querySelector("#news-hub-query")?.value.trim()
+    || NEWS_TOPIC_QUERIES.security[SEARCH_LANGUAGE_CODES[getLanguage()] || "pt"];
+  runNewsSearch(query, event.target.value);
 });
 
 function bindUpload() {
@@ -2025,6 +2472,21 @@ function bindUpload() {
     metadataButton.disabled = false;
   });
 
+  document.addEventListener("paste", (event) => {
+    const items = [...(event.clipboardData?.items || [])];
+    const pastedImage = items.find((item) => item.type.startsWith("image/"))?.getAsFile();
+    if (!pastedImage) return;
+    event.preventDefault();
+    const extension = pastedImage.type === "image/png" ? "png" : pastedImage.type === "image/webp" ? "webp" : pastedImage.type === "image/bmp" ? "bmp" : "jpg";
+    const namedImage = new File([pastedImage], `imagem-colada-${Date.now()}.${extension}`, { type: pastedImage.type || "image/png", lastModified: Date.now() });
+    const transfer = new DataTransfer();
+    transfer.items.add(namedImage);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    details.textContent = `Imagem colada · ${humanSize(namedImage.size)}`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   zone.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -2061,7 +2523,7 @@ async function inspectSelectedMetadata(button) {
   try {
     const response = await fetch(apiUrl("/api/metadata/inspect"), { method: "POST", body });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.detail || "metadata_error");
+    if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : `http_${response.status}`);
     reportNode.innerHTML = renderProvenanceReport(payload);
   } catch (error) {
     const messages = {
@@ -2072,10 +2534,12 @@ async function inspectSelectedMetadata(button) {
       invalid: "O ficheiro nao parece ser uma imagem valida ou esta danificado.",
       image_too_large: "A imagem excede o limite de 100 MB.",
       metadata_error: "A API respondeu sem um resultado de metadados valido.",
+      api_not_configured: "A API ainda nao esta ligada a este frontend.",
+      api_unavailable: "O servidor da API nao respondeu. Verifica se o servico esta ativo.",
     };
     reportNode.textContent = error instanceof TypeError
       ? "Nao foi possivel contactar a API da EKTHETO. Confirma se o servidor esta ativo e tenta novamente."
-      : messages[error.message] || "A API da EKTHETO nao conseguiu ler este ficheiro. Confirma o formato e tenta novamente.";
+      : messages[error.message] || (error.message.startsWith("http_") ? `A API respondeu com erro ${error.message.slice(5)}. Verifica o servidor e tenta novamente.` : `A API não conseguiu ler este ficheiro (${error.message}). Confirma o formato e tenta novamente.`);
   } finally {
     button.textContent = originalText;
     button.disabled = !selectedFile;
@@ -2103,7 +2567,7 @@ async function analyzeSelectedImage(event) {
     } catch {
       throw new Error("api_unavailable");
     }
-    if (!response.ok) throw new Error(payload.detail || "analysis_error");
+    if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : `http_${response.status}`);
     if (!payload || !Number.isFinite(Number(payload.score)) || Number(payload.score) < 0 || Number(payload.score) > 1 || !["high", "low", "inconclusive"].includes(payload.verdict)) throw new Error("invalid_response");
     const verdictText = {
       high: "Sinais elevados de geração por IA",
@@ -2137,13 +2601,15 @@ async function analyzeSelectedImage(event) {
       api_not_configured: "O serviço de análise ainda não está ligado. O backend Render precisa de ser publicado e configurado.",
       api_unavailable: "O servidor de análise não respondeu corretamente. Verifica se o backend Render está ativo.",
       analysis_not_configured: "A análise ainda não está configurada neste servidor.",
+      local_model_checksum_unavailable: "O detetor local está desativado porque ainda não tem hashes verificados para os pesos de áudio.",
+      local_model_cache_unavailable: "O servidor não consegue ler os ficheiros do detetor local.",
       credentials: "O serviço de análise rejeitou as credenciais.",
       provider: "O serviço de análise rejeitou o pedido.",
       invalid_response: "A resposta do serviço de análise não é válida.",
       rate_limit: "O limite de análises foi atingido. Tenta novamente mais tarde.",
       unavailable: "O serviço está temporariamente indisponível.",
       timeout: "A análise demorou demasiado. Tenta novamente.",
-      network: "Não foi possível contactar o serviço de análise. Verifica a ligação e tenta novamente.",
+      network: "Não foi possível concluir. Tenta novamente.",
       empty: "Escolhe uma imagem antes de continuar.",
       size: "A imagem excede o limite de 100 MB.",
       dimensions: "A imagem excede a resolução máxima de 50 megapixels.",
@@ -2169,17 +2635,12 @@ function escapeHtml(value) {
   })[character]);
 }
 
-const tutorialSeen = safeStorageGet(localStorage, INTERACTIVE_TUTORIAL_KEY) === "seen";
-const onboardedThisSession = safeStorageGet(sessionStorage, "ektheto-onboarded-deepfake-v7") === "true";
-const requestedRoute = decodeURIComponent(location.hash.slice(1));
-if (tutorialSeen || onboardedThisSession) {
-  showApp(requestedRoute || "analisar");
-  if (!tutorialSeen) window.setTimeout(startInteractiveTutorial, 800);
-} else {
-  // A stale route hash from an older session must not skip the entry and tutorial flow.
-  if (location.hash) history.replaceState(null, "", `${location.pathname}${location.search}`);
-  cover.hidden = false;
-}
+// Every page load starts at the entry screen. Keep the language preference, but
+// discard a route hash so refreshing from any tool returns to the beginning.
+if (location.hash) history.replaceState(null, "", `${location.pathname}${location.search}`);
+cover.hidden = false;
+onboarding.hidden = true;
+appShell.hidden = true;
 applyTranslations();
 
 window.addEventListener("hashchange", () => {

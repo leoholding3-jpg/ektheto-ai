@@ -1,10 +1,18 @@
-const CACHE_NAME = "ektheto-v22";
+const CACHE_NAME = "ektheto-v49";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/styles.css",
   "/app.js",
   "/manifest.json",
+  "/config.js",
+  "/assets/ektheto-mascot-teach.png",
+  "/assets/ektheto-mascot-celebrate.png",
+  "/assets/ektheto-mascot-study.png",
+  "/assets/ektheto-mascot-think.png",
+  "/assets/ektheto-mascot-support.png",
+  "/assets/ektheto-mascot-angola.png",
+  "/assets/ektheto-mascot-trust.png",
   "/assets/zip-cover-art.jpg",
   "/assets/zip-slide-verify.jpg",
   "/assets/zip-slide-investigate.jpg",
@@ -48,7 +56,34 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (url.pathname === "/config.js") {
-    event.respondWith(fetch(request, { cache: "no-store" }));
+    event.respondWith(
+      fetch(request, { cache: "no-store" })
+        .then(async (response) => {
+          if (response.ok) await (await caches.open(CACHE_NAME)).put(request, response.clone());
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || new Response("window.EKTHETO_API_BASE_URL = '';", {
+          status: 200,
+          headers: { "Content-Type": "application/javascript; charset=utf-8" },
+        }))
+    );
+    return;
+  }
+
+  // Fetch the application shell from the server first so users receive fixes
+  // after a refresh; keep the cached copy available for offline use.
+  if (["/app.js", "/styles.css"].includes(url.pathname)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || Response.error())
+    );
     return;
   }
 
