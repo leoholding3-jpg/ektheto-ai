@@ -1,0 +1,59 @@
+# Credentials and local secrets
+.env*
+**/.env*
+.aws/
+.ssh/
+secrets/
+**/.aws/
+**/.ssh/
+**/secrets/
+*.pem
+*.key
+**/*.pem
+**/*.key
+
+# Source control and local development environments
+.git/
+.venv/
+venv/
+**/.venv/
+**/venv/
+node_modules/
+**/node_modules/
+
+# Generated frontend and Python artifacts
+.next/
+**/.next/
+dist/
+build/
+coverage/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary test output and local databases
+.playwright-runtime/
+.test-temp/
+.test-tmp/
+test-temp/
+test_output.txt
+*.db
+*.sqlite
+*.sqlite3
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+
+# Private training data and model weights
+model-artifacts/
+data/
+**/model-artifacts/
+**/data/
+
+# The separate Next.js scaffold is not part of the API image
+aegis-2046/

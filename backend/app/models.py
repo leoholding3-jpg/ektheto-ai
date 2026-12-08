@@ -55,7 +55,9 @@ class Review(Base):
     verdict: Mapped[str] = mapped_column(String(32))  # verified_true, verified_false, misleading, synthetic, unknown
     rationale: Mapped[str] = mapped_column(EncryptedText())
     reviewer: Mapped[str] = mapped_column(EncryptedText())
+    submitted_by: Mapped[str | None] = mapped_column(EncryptedText(), nullable=True)
     verified: Mapped[bool] = mapped_column(default=False)
+    verified_by: Mapped[str | None] = mapped_column(EncryptedText(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     evidence: Mapped[Evidence] = relationship(back_populates="reviews")
@@ -73,6 +75,16 @@ class ModelVersion(Base):
     approved_by: Mapped[str | None] = mapped_column(String(160), nullable=True)
     status: Mapped[str] = mapped_column(String(32), default="candidate")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UserFeedback(Base):
+    __tablename__ = "user_feedback"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    area: Mapped[str] = mapped_column(String(32), index=True)
+    rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    message: Mapped[str] = mapped_column(EncryptedText())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
 class ApiClient(Base):

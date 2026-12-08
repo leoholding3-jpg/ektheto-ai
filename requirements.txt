@@ -10,6 +10,9 @@ truststore>=0.10
 sqlalchemy
 psycopg[binary]
 numpy
+onnxruntime
+soundfile
+librosa
 alembic
 cryptography>=42
 Django==6.1.3

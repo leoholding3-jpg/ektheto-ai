@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from collections import defaultdict
+from collections import defaultdict, deque
 from typing import Any
 
 from starlette.requests import Request
@@ -12,6 +12,7 @@ from starlette.responses import JSONResponse
 logger = logging.getLogger("ektheto.bugs")
 
 _recurrence_counts: defaultdict[str, int] = defaultdict(int)
+_recent_records: deque[dict[str, object]] = deque(maxlen=500)
 
 
 def make_signature(method: str, path: str, status: int, detail: Any) -> str:
@@ -43,7 +44,12 @@ async def record_bug(
         "recurrence_count": recurrence,
     }
     logger.warning("registered_bug=%s", json.dumps(record, default=str))
+    _recent_records.append(record)
     return record
+
+
+def recent_bugs(limit: int = 100) -> list[dict[str, object]]:
+    return list(reversed(list(_recent_records)[-max(1, min(limit, 500)):]))
 
 
 async def bug_registry_middleware(request: Request, call_next):
@@ -54,7 +60,7 @@ async def bug_registry_middleware(request: Request, call_next):
     try:
         response = await call_next(request)
         if (
-            response.status_code in {422, 429} or response.status_code >= 500
+            response.status_code in {400, 413, 415, 422, 429} or response.status_code >= 500
         ) and not getattr(request.state, "bug_recorded", False):
             await record_bug(
                 method=request.method,

@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import ipaddress
+import http.client
 import math
+import socket
+import ssl
 from typing import Any
 from urllib.parse import urlparse
 
@@ -155,6 +158,95 @@ def validate_public_image_url(value: str) -> str:
     if not any(parsed.path.casefold().endswith(ext) for ext in (".jpg", ".jpeg", ".png", ".webp", ".avif")):
         raise MediaDeepfakeError(422, "direct_image_url_required")
     return value.strip()
+
+
+def validate_public_image_host_resolution(hostname: str, port: int = 443) -> None:
+    """Reject image hosts whose DNS answers include a non-public address."""
+    _resolve_public_image_host(hostname, port)
+
+
+def _resolve_public_image_host(hostname: str, port: int = 443) -> list[str]:
+    try:
+        address = ipaddress.ip_address(hostname)
+    except ValueError:
+        address = None
+    if address is not None:
+        if not address.is_global:
+            raise MediaDeepfakeError(422, "image_url_not_public")
+        return [str(address)]
+    try:
+        results = socket.getaddrinfo(hostname, port, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise MediaDeepfakeError(422, "image_url_dns_failed") from exc
+    addresses = {item[4][0].split("%", 1)[0] for item in results if item[4]}
+    if not addresses:
+        raise MediaDeepfakeError(422, "image_url_dns_failed")
+    try:
+        if any(not ipaddress.ip_address(item).is_global for item in addresses):
+            raise MediaDeepfakeError(422, "image_url_not_public")
+    except ValueError as exc:
+        raise MediaDeepfakeError(422, "image_url_dns_failed") from exc
+    return sorted(addresses)
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def __init__(self, host: str, port: int, pinned_ip: str, timeout: float, context: ssl.SSLContext):
+        super().__init__(host, port=port, timeout=timeout, context=context)
+        self._pinned_ip = pinned_ip
+
+    def connect(self) -> None:
+        raw_socket = socket.create_connection((self._pinned_ip, self.port), self.timeout)
+        try:
+            self.sock = self._context.wrap_socket(raw_socket, server_hostname=self.host)
+        except Exception:
+            raw_socket.close()
+            raise
+
+
+def fetch_public_image(url: str, max_bytes: int) -> tuple[bytes, str]:
+    """Fetch one public HTTPS image without redirects or a second DNS lookup."""
+    safe_url = validate_public_image_url(url)
+    parsed = urlparse(safe_url)
+    hostname = parsed.hostname or ""
+    port = parsed.port or 443
+    addresses = _resolve_public_image_host(hostname, port)
+    path = parsed.path or "/"
+    if parsed.query:
+        path += f"?{parsed.query}"
+    connection = _PinnedHTTPSConnection(
+        hostname, port, addresses[0], timeout=25.0, context=system_ssl_context()
+    )
+    try:
+        connection.request("GET", path, headers={"User-Agent": "EKTHETO-local-image-analysis/1.0"})
+        response = connection.getresponse()
+        if response.status != 200:
+            raise MediaDeepfakeError(422, "image_url_fetch_failed")
+        declared_length = response.getheader("Content-Length")
+        if declared_length:
+            try:
+                size = int(declared_length)
+            except ValueError as exc:
+                raise MediaDeepfakeError(502, "image_url_invalid_response") from exc
+            if size < 0:
+                raise MediaDeepfakeError(502, "image_url_invalid_response")
+            if size > max_bytes:
+                raise MediaDeepfakeError(413, "image_too_large")
+        content_type = (response.getheader("Content-Type") or "").split(";", 1)[0].strip().lower()
+        chunks = bytearray()
+        while len(chunks) <= max_bytes:
+            block = response.read(min(64 * 1024, max_bytes + 1 - len(chunks)))
+            if not block:
+                break
+            chunks.extend(block)
+        if len(chunks) > max_bytes:
+            raise MediaDeepfakeError(413, "image_too_large")
+        return bytes(chunks), content_type
+    except MediaDeepfakeError:
+        raise
+    except (OSError, http.client.HTTPException) as exc:
+        raise MediaDeepfakeError(502, "image_url_fetch_failed") from exc
+    finally:
+        connection.close()
 
 
 def analyze_image_url(url: str, api_user: str, api_secret: str) -> dict[str, Any]:

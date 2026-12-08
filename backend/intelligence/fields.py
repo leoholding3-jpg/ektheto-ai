@@ -11,7 +11,7 @@ class EncryptedTextField(models.TextField):
 
     def get_prep_value(self, value):
         value = super().get_prep_value(value)
-        if value is None or value.startswith("enc:v1:"):
+        if value is None:
             return value
         if not settings.DATA_ENCRYPTION_KEY:
             raise RuntimeError("DATA_ENCRYPTION_KEY must be configured before storing intelligence text")

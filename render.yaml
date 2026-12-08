@@ -10,11 +10,15 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: CORS_ORIGINS
-        value: http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,http://127.0.0.1:5500,https://ektheto.netlify.app
+        value: http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,http://127.0.0.1:5500,https://ektheto-ai.vercel.app
       - key: SIGHTENGINE_USER
         sync: false
       - key: SIGHTENGINE_SECRET
         sync: false
+      - key: LOCAL_MEDIA_MODE
+        value: local
+      - key: EKTHETO_MODEL_CACHE
+        value: /opt/render/project/.cache/ektheto/models
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
@@ -34,7 +38,7 @@ services:
       - key: API_AUTH_REQUIRED
         value: true
       - key: DJANGO_SECRET_KEY
-        sync: false
+        generateValue: true
       - key: DATABASE_URL
         sync: false
       - key: DJANGO_ALLOWED_HOSTS

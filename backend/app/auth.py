@@ -19,6 +19,7 @@ VALID_API_SCOPES = {
     "investigations:read",
     "investigations:write",
     "reviews:write",
+    "reviews:verify",
     "models:read",
     "models:approve",
     "analysis:write",
@@ -28,6 +29,8 @@ VALID_API_SCOPES = {
     "news:read",
     "market:read",
     "market:write",
+    "bugs:read",
+    "feedback:read",
 }
 
 

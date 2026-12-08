@@ -1,7 +1,12 @@
 import asyncio
 import copy
 import contextlib
+import io
+import json
 import logging
+import os
+import shutil
+import tempfile
 import time
 import uuid
 from datetime import datetime, timezone
@@ -15,13 +20,16 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
+from PIL import Image
 
 from .analyzer import (
+    MAX_IMAGE_PIXELS,
     MAX_IMAGE_BYTES,
     AnalysisError,
     analyze_image,
     classify_score,
     extract_image_metadata,
+    validate_image,
 )
 from .auth import require_client_scope, require_scope
 from .config import get_settings
@@ -33,15 +41,17 @@ from .gemini import (
     detect_audio_mime,
 )
 from .image_sources import ImageSourceError, search_commons_images
-from .media_deepfake import MediaDeepfakeError, analyze_image_url, analyze_speech_deepfake, analyze_video_deepfake
+from .media_deepfake import MediaDeepfakeError, analyze_image_url, analyze_speech_deepfake, analyze_video_deepfake, fetch_public_image, validate_public_image_url
+from .local_media import analyze_audio_local, analyze_image_local, analyze_video_local, local_model_status
+from .media_validation import validate_media_file
 from .news import NEWS_TOOLS_SCHEMA, NewsServiceError, execute_news_tool, pesquisar_noticias_na_hora, summarize_headlines_without_model, diagnosticar_fontes, news_sources_status
 from .openai_client import analyze_audio_with_openai, analyze_news_headlines_with_openai
 from .provenance import inspect_image_provenance
 from .site_links import SiteLinkError, inspect_site_link
 from .security import require_encryption_key
-from .bug_registry import record_bug, bug_registry_middleware
+from .bug_registry import record_bug, bug_registry_middleware, recent_bugs
 from .database import create_database, get_db, get_engine
-from .models import Evidence, Investigation, ModelVersion, Review
+from .models import Evidence, Investigation, ModelVersion, Review, UserFeedback
 from .neural import maybe_train_candidate
 from .schemas import (
     EvidenceCreate,
@@ -52,11 +62,20 @@ from .schemas import (
     NewsSearchRequest,
     NewsToolInvocation,
     ReviewCreate,
+    UserFeedbackCreate,
 )
 
 settings = get_settings()
-MAX_VIDEO_BYTES = 25 * 1024 * 1024
 ROOT_DIR = Path(__file__).resolve().parents[2]
+MAX_VIDEO_BYTES = 25 * 1024 * 1024
+MEDIA_EXTENSIONS = {
+    "audio/wav": ".wav", "audio/x-wav": ".wav", "audio/mpeg": ".mp3",
+    "audio/aac": ".aac", "audio/ogg": ".ogg", "audio/mp4": ".m4a",
+    "video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm",
+    "video/x-msvideo": ".avi",
+}
+MEDIA_TEMP_DIR = ROOT_DIR / ".media-tmp"
+MEDIA_TEMP_DIR.mkdir(exist_ok=True)
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
 logger = logging.getLogger("ektheto.app")
@@ -98,6 +117,25 @@ def _request_id(request: Request) -> str:
         or getattr(request.state, "request_id", None)
         or str(uuid.uuid4())
     )
+
+
+def _local_runtime_available(*modules: str) -> bool:
+    from importlib.util import find_spec
+    return all(find_spec(module) is not None for module in modules)
+
+
+def _local_media_capabilities() -> dict[str, bool]:
+    """Report local detector readiness without loading or downloading models."""
+    image_runtime = _local_runtime_available("onnxruntime")
+    audio_runtime = _local_runtime_available("onnxruntime", "soundfile", "librosa")
+    model_status = local_model_status()
+    return {
+        "image_runtime": image_runtime,
+        "image_model_cached": model_status["image_model_cached"],
+        "audio_runtime": audio_runtime,
+        "audio_model_cached": model_status["audio_model_cached"],
+        "ffmpeg": shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None,
+    }
 
 
 @app.middleware("http")
@@ -142,6 +180,7 @@ async def health():
         await asyncio.to_thread(check_database)
     except Exception:
         database_status = "unavailable"
+    local_capabilities = _local_media_capabilities()
     return {
         "status": "ok" if database_status == "ok" else "degraded",
         "environment": settings.environment,
@@ -149,6 +188,15 @@ async def health():
             settings.sightengine_user and settings.sightengine_secret
         ),
         "sightengine_configured": bool(settings.sightengine_user and settings.sightengine_secret),
+        "local_media_mode": settings.local_media_mode,
+        "local_image_detector": "available" if local_capabilities["image_runtime"] else "missing_dependency",
+        "local_image_model_cached": local_capabilities["image_model_cached"],
+        "local_image_model": "Detectra v1 experimental",
+        "local_audio_detector": "available" if local_capabilities["audio_runtime"] else "missing_dependency",
+        "local_audio_model_cached": local_capabilities["audio_model_cached"],
+        "local_audio_model": "Spectra-AASIST3 experimental",
+        "local_video_ffmpeg": local_capabilities["ffmpeg"],
+        "local_media_ready": local_capabilities["image_runtime"] and local_capabilities["audio_runtime"] and local_capabilities["ffmpeg"] and local_capabilities["image_model_cached"] and local_capabilities["audio_model_cached"],
         "audio_transcription_configured": bool(settings.openai_api_key.strip()),
         "database_configured": bool(settings.database_url),
         "database_status": database_status,
@@ -158,11 +206,38 @@ async def health():
     }
 
 
+@app.post("/api/feedback", status_code=201)
+async def submit_user_feedback(payload: UserFeedbackCreate, db: Session = Depends(get_db)):
+    """Store only explicit, non-identifying, encrypted product feedback."""
+    require_encryption_key()
+    feedback = UserFeedback(area=payload.area, rating=payload.rating, message=payload.message.strip())
+    try:
+        db.add(feedback)
+        db.commit()
+        db.refresh(feedback)
+    except Exception as exc:
+        db.rollback()
+        logger.warning("user_feedback_store_failed type=%s", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="feedback_storage_unavailable") from exc
+    return {"id": feedback.id, "status": "received"}
+
+
+@app.get("/api/admin/feedback", dependencies=[Depends(require_client_scope("feedback:read"))])
+async def read_user_feedback(limit: int = 100, db: Session = Depends(get_db)):
+    rows = db.scalars(select(UserFeedback).order_by(UserFeedback.created_at.desc()).limit(max(1, min(limit, 500)))).all()
+    return [{"id": row.id, "area": row.area, "rating": row.rating, "message": row.message, "created_at": row.created_at} for row in rows]
+
+
+@app.get("/api/admin/bugs", dependencies=[Depends(require_client_scope("bugs:read"))])
+async def read_bug_reports(limit: int = 100):
+    return recent_bugs(limit)
+
+
 @app.get("/api/news/config")
 async def news_config():
     return {
         "cache_ttl_seconds": max(0, settings.news_cache_ttl),
-        "auto_refresh_interval_seconds": max(60, settings.news_auto_refresh_interval),
+        "auto_refresh_interval_seconds": 600,
         "request_timeout_seconds": max(2, settings.news_request_timeout),
         "openai_configured": bool(settings.openai_api_key.strip()),
         "gemini_configured": bool(settings.gemini_api_key.strip()),
@@ -275,7 +350,6 @@ def add_evidence(investigation_id: str, payload: EvidenceCreate, client=Depends(
 def review_evidence(
     evidence_id: str,
     payload: ReviewCreate,
-    background_tasks: BackgroundTasks,
     client=Depends(require_scope("reviews:write")),
     db: Session = Depends(get_db),
 ):
@@ -288,18 +362,18 @@ def review_evidence(
         verdict=payload.verdict,
         rationale=payload.rationale.strip(),
         reviewer=payload.reviewer.strip(),
-        verified=payload.verified,
+        submitted_by=client.name if client else None,
+        verified=False,
+        verified_by=None,
     )
     db.add(review)
     db.commit()
     db.refresh(review)
-    if review.verified:
-        background_tasks.add_task(maybe_train_candidate)
     return {
         "id": review.id,
         "verdict": review.verdict,
         "verified": review.verified,
-        "training_candidate_check": review.verified,
+        "training_candidate_check": False,
     }
 
 
@@ -332,6 +406,20 @@ def approve_model(model_id: str, payload: ModelApproval, db: Session = Depends(g
         raise HTTPException(status_code=409, detail="model_not_candidate")
     for active in db.scalars(select(ModelVersion).where(ModelVersion.status == "active")):
         active.status = "superseded"
+    try:
+        metrics = json.loads(model.metrics_json or "{}")
+    except (TypeError, ValueError):
+        metrics = {}
+    if not isinstance(metrics, dict):
+        metrics = {}
+    metrics["independent_evaluation"] = {
+        "dataset_id": payload.evaluation_dataset_id.strip(),
+        "examples": payload.evaluation_examples,
+        "false_positive_rate": payload.false_positive_rate,
+        "false_negative_rate": payload.false_negative_rate,
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    model.metrics_json = json.dumps(metrics, ensure_ascii=False, sort_keys=True)
     model.status = "active"
     model.approved_by = payload.approved_by.strip()
     db.commit()
@@ -415,7 +503,6 @@ def partner_add_evidence(
 def partner_review_evidence(
     evidence_id: str,
     payload: ReviewCreate,
-    background_tasks: BackgroundTasks,
     client=Depends(require_client_scope("reviews:write")),
     _encryption=Depends(require_encryption_key),
     db: Session = Depends(get_db),
@@ -424,14 +511,35 @@ def partner_review_evidence(
     if not evidence or not db.get(Investigation, evidence.investigation_id) or db.get(Investigation, evidence.investigation_id).created_by != client.name:
         raise HTTPException(status_code=404, detail="evidence_not_found")
     review = Review(evidence_id=evidence_id, verdict=payload.verdict, rationale=payload.rationale.strip(),
-                    reviewer=payload.reviewer.strip(), verified=payload.verified)
+                    reviewer=payload.reviewer.strip(), submitted_by=client.name,
+                    verified=False, verified_by=None)
     db.add(review)
     db.commit()
     db.refresh(review)
-    if review.verified:
-        background_tasks.add_task(maybe_train_candidate)
     return {"id": review.id, "verdict": review.verdict, "verified": review.verified,
-            "training_candidate_check": review.verified}
+            "training_candidate_check": False}
+
+
+@app.post("/api/v1/reviews/{review_id}/verify", status_code=200, tags=["Partner investigations"])
+def partner_verify_review(
+    review_id: str,
+    background_tasks: BackgroundTasks,
+    client=Depends(require_client_scope("reviews:verify")),
+    _encryption=Depends(require_encryption_key),
+    db: Session = Depends(get_db),
+):
+    review = db.get(Review, review_id)
+    if not review:
+        raise HTTPException(status_code=404, detail="review_not_found")
+    if review.submitted_by and review.submitted_by == client.name:
+        raise HTTPException(status_code=403, detail="independent_reviewer_required")
+    if review.verified:
+        raise HTTPException(status_code=409, detail="review_already_verified")
+    review.verified = True
+    review.verified_by = client.name
+    db.commit()
+    background_tasks.add_task(maybe_train_candidate)
+    return {"id": review.id, "verified": True, "verified_by": review.verified_by, "training_candidate_check": True}
 
 
 @app.get("/api/v1/models", tags=["Partner models"])
@@ -499,7 +607,7 @@ async def news_search(payload: NewsSearchRequest, request: Request):
 @app.post("/api/news/insights")
 async def news_insights(payload: NewsInsightRequest, request: Request):
     articles = [article.model_dump() for article in payload.artigos]
-    cache_material = payload.tema.casefold() + "|" + "|".join(
+    cache_material = payload.idioma + "|" + payload.tema.casefold() + "|" + "|".join(
         f"{article['titulo']}:{article['fonte']}:{article.get('data_publicacao') or ''}" for article in articles
     )
     cache_key = str(uuid.uuid5(uuid.NAMESPACE_URL, cache_material))
@@ -511,12 +619,12 @@ async def news_insights(payload: NewsInsightRequest, request: Request):
     try:
         if settings.openai_api_key.strip():
             insight = await analyze_news_headlines_with_openai(
-                payload.tema, articles, settings.openai_api_key, settings.openai_model,
+                payload.tema, articles, settings.openai_api_key, settings.openai_model, payload.idioma,
             )
             provider = "OpenAI"
         else:
             insight = await analyze_news_headlines_with_gemini(
-                payload.tema, articles, settings.gemini_api_key, settings.gemini_model,
+                payload.tema, articles, settings.gemini_api_key, settings.gemini_model, payload.idioma,
             )
             provider = "Gemini"
         note = "Resposta gerada apenas com os titulos e fontes recebidos. Nao confirma os factos nem substitui a leitura das publicacoes."
@@ -524,7 +632,7 @@ async def news_insights(payload: NewsInsightRequest, request: Request):
         provider_name = "openai" if settings.openai_api_key.strip() else "gemini"
         await record_bug(method=request.method, path=request.url.path, status=exc.status_code,
                          detail={"provider": provider_name, "error": exc.detail}, request_id=_request_id(request))
-        insight = summarize_headlines_without_model(payload.tema, articles)
+        insight = summarize_headlines_without_model(payload.tema, articles, payload.idioma)
         provider = "EKTHETO - resumo local de contingencia"
         note = f"O fornecedor {provider_name} não gerou uma resposta ({exc.detail}). Esta síntese local usa apenas os títulos recebidos e não é uma resposta de IA."
     response_payload = {
@@ -558,6 +666,7 @@ async def investigation_sources(
             settings.gnews_api_key,
             settings.newsapi_api_key,
             config=settings,
+            idioma=payload.idioma,
         ),
         return_exceptions=True,
     )
@@ -617,17 +726,39 @@ async def analyze(
     image_bytes = await file.read(MAX_IMAGE_BYTES + 1)
     if len(image_bytes) > MAX_IMAGE_BYTES:
         raise HTTPException(status_code=413, detail="image_too_large")
-    if not settings.sightengine_user or not settings.sightengine_secret:
-        raise HTTPException(status_code=503, detail="analysis_not_configured")
     try:
-        result = analyze_image(
-            image_bytes,
-            settings.sightengine_user,
-            settings.sightengine_secret,
-        )
+        validate_image(image_bytes)
+        mode = settings.local_media_mode.strip().lower()
+        if mode not in {"local", "auto", "sightengine"}:
+            raise HTTPException(status_code=500, detail="local_media_mode_invalid")
+        local_mode = mode in {"local", "auto"}
+        if local_mode:
+            if not _local_runtime_available("onnxruntime"):
+                raise MediaDeepfakeError(503, "local_image_runtime_missing")
+            local_result = await asyncio.to_thread(analyze_image_local, image_bytes)
+            if local_result.get("provider") != "EKTHETO local (Detectra v1 experimental)":
+                raise MediaDeepfakeError(503, "local_image_model_unavailable")
+            score = local_result["score"]
+            generator_scores = ()
+            deepfake_score = None
+            analysis_provider = local_result["provider"]
+            analysis_model = local_result["model"]
+            analysis_disclaimer = local_result["disclaimer"]
+        elif mode == "sightengine":
+            if not settings.sightengine_user or not settings.sightengine_secret:
+                raise HTTPException(status_code=503, detail="analysis_not_configured")
+            result = await asyncio.to_thread(analyze_image, image_bytes, settings.sightengine_user, settings.sightengine_secret)
+            score = result.score
+            generator_scores = result.generator_scores
+            deepfake_score = result.deepfake_score
+            analysis_provider = "Sightengine"
+            analysis_model = "Sightengine media detector"
+            analysis_disclaimer = "Pontuações do modelo são estimativas e não provam autenticidade."
+        else:
+            raise HTTPException(status_code=500, detail="local_media_mode_invalid")
     except ValueError as exc:
         code = str(exc) or "invalid"
-        status = 413 if code == "size" else 422
+        status = 413 if code in {"size", "dimensions"} else 422
         raise HTTPException(status_code=status, detail=code) from exc
     except AnalysisError as exc:
         status = {
@@ -638,6 +769,8 @@ async def analyze(
             "network": 502,
         }.get(str(exc), 502)
         raise HTTPException(status_code=status, detail=str(exc)) from exc
+    except MediaDeepfakeError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 
     gemini_result = None
     if use_gemini:
@@ -660,17 +793,19 @@ async def analyze(
             )
 
     return {
-        "score": result.score,
-        "verdict": classify_score(result.score),
+        "score": score,
+        "verdict": ("high" if score >= 0.65 else "low" if score <= 0.35 else "inconclusive") if analysis_provider.startswith("EKTHETO local") else classify_score(score),
         "generator_scores": [
             {"name": name, "score": score}
-            for name, score in result.generator_scores
+            for name, score in generator_scores
         ],
-        "deepfake_score": result.deepfake_score,
+        "deepfake_score": deepfake_score,
+        "provider": analysis_provider,
+        "model": analysis_model,
         "metadata": extract_image_metadata(image_bytes),
         "provenance": inspect_image_provenance(image_bytes),
         "gemini": gemini_result,
-        "disclaimer": "Model scores are estimates and do not prove image authenticity.",
+        "disclaimer": analysis_disclaimer,
     }
 
 
@@ -712,22 +847,46 @@ async def analyze_audio(
 ):
     if not consent:
         raise HTTPException(status_code=400, detail="audio_consent_required")
-    if not settings.sightengine_user or not settings.sightengine_secret:
-        raise HTTPException(status_code=503, detail="analysis_not_configured")
     audio_bytes = await file.read(MAX_AUDIO_BYTES + 1)
     if len(audio_bytes) > MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="audio_too_large")
     if not audio_bytes:
         raise HTTPException(status_code=422, detail="audio_empty")
-    content_type = detect_audio_mime(audio_bytes, file.content_type or "")
-    if not content_type:
-        raise HTTPException(status_code=415, detail="audio_format")
+    validation_path: Path | None = None
+    validation_result: dict[str, object]
+    try:
+        with tempfile.NamedTemporaryFile(prefix="ektheto-media-", suffix=".upload", dir=MEDIA_TEMP_DIR, delete=False) as temp_file:
+            validation_path = Path(temp_file.name)
+            temp_file.write(audio_bytes)
+        validation_result = validate_media_file(validation_path, expected_type="audio")
+    except OSError as exc:
+        raise HTTPException(status_code=503, detail="media_temp_storage_unavailable") from exc
+    finally:
+        if validation_path is not None:
+            validation_path.unlink(missing_ok=True)
+    if not validation_result["valido"]:
+        error = str(validation_result.get("erro") or "audio_format")
+        status = 503 if error == "verificador_de_codec_indisponivel" else 422 if error in {"ficheiro_vazio", "ficheiro_ilegivel", "ficheiro_corrompido_ou_codec_ilegivel"} else 415
+        raise HTTPException(status_code=status, detail=error)
+    content_type = str(validation_result["mimeType"])
     detection: dict[str, object]
     transcription: dict[str, object] | None = None
     try:
-        speech_result = await asyncio.to_thread(
-            analyze_speech_deepfake, audio_bytes, settings.sightengine_user, settings.sightengine_secret,
-        )
+        mode = settings.local_media_mode.strip().lower()
+        if mode == "local" or (mode == "auto" and _local_runtime_available("onnxruntime", "soundfile", "librosa")):
+            speech_result = await asyncio.to_thread(analyze_audio_local, audio_bytes, file.filename or MEDIA_EXTENSIONS.get(content_type, ".audio"))
+        elif mode == "sightengine":
+            if not settings.sightengine_user or not settings.sightengine_secret:
+                raise MediaDeepfakeError(503, "sightengine_credentials_or_plan")
+            speech_result = await asyncio.to_thread(analyze_speech_deepfake, audio_bytes, settings.sightengine_user, settings.sightengine_secret)
+            speech_result["provider"] = "Sightengine"
+        elif mode == "auto":
+            raise MediaDeepfakeError(503, "local_audio_runtime_missing")
+        else:
+            missing = "local_audio_runtime_missing" if not _local_runtime_available("onnxruntime", "soundfile", "librosa") else "local_model_not_configured"
+            raise MediaDeepfakeError(503, missing)
+        if mode in {"local", "auto"} and speech_result.get("provider") != "EKTHETO local (Spectra-AASIST3)":
+            raise MediaDeepfakeError(503, "local_audio_model_unavailable")
         detection = {"estado": "ok", **speech_result}
     except MediaDeepfakeError as exc:
         detection = {"estado": "erro", "codigo": exc.detail}
@@ -745,9 +904,13 @@ async def analyze_audio(
     else:
         transcription = {"estado": "nao_solicitada"}
     return {
+        "tipo": "audio",
+        "detecao": "sinais_de_fala_sintetica" if detection.get("estado") == "ok" else detection.get("codigo", "indisponivel"),
+        "confianca": detection.get("ai_speech_score") if detection.get("estado") == "ok" else None,
         "deepfake_detection": detection,
+        "media_validation": validation_result,
         "transcription": transcription,
-        "provider": "Sightengine + OpenAI",
+        "provider": detection.get("provider", "unavailable"),
         "disclaimer": "A pontuação de voz sintética é uma estimativa e não prova quem falou. A transcrição e o resumo podem conter erros; não confirmam a autenticidade do áudio.",
     }
 
@@ -756,26 +919,48 @@ async def analyze_audio(
 async def analyze_video(file: UploadFile = File(...), consent: bool = Form(default=False)):
     if not consent:
         raise HTTPException(status_code=400, detail="media_consent_required")
-    filename = (file.filename or "video.mp4").lower()
-    if not filename.endswith((".mp4", ".mov", ".webm")):
-        raise HTTPException(status_code=415, detail="video_format")
     video_bytes = await file.read(MAX_VIDEO_BYTES + 1)
     if len(video_bytes) > MAX_VIDEO_BYTES:
         raise HTTPException(status_code=413, detail="video_too_large")
-    if not video_bytes:
-        raise HTTPException(status_code=422, detail="video_empty")
-    if not settings.sightengine_user or not settings.sightengine_secret:
-        raise HTTPException(status_code=503, detail="analysis_not_configured")
+    validation_path: Path | None = None
     try:
-        result = await asyncio.to_thread(
-            analyze_video_deepfake, video_bytes, filename,
-            settings.sightengine_user, settings.sightengine_secret,
-        )
+        with tempfile.NamedTemporaryFile(prefix="ektheto-media-", suffix=".upload", dir=MEDIA_TEMP_DIR, delete=False) as temp_file:
+            validation_path = Path(temp_file.name)
+            temp_file.write(video_bytes)
+        validation_result = validate_media_file(validation_path, expected_type="video")
+    except OSError as exc:
+        raise HTTPException(status_code=503, detail="media_temp_storage_unavailable") from exc
+    finally:
+        if validation_path is not None:
+            validation_path.unlink(missing_ok=True)
+    if not validation_result["valido"]:
+        error = str(validation_result.get("erro") or "video_format")
+        status = 503 if error == "verificador_de_codec_indisponivel" else 422 if error in {"ficheiro_vazio", "ficheiro_ilegivel", "ficheiro_corrompido_ou_codec_ilegivel"} else 415
+        raise HTTPException(status_code=status, detail=error)
+    filename = MEDIA_EXTENSIONS.get(str(validation_result["mimeType"]), ".mp4")
+    try:
+        mode = settings.local_media_mode.strip().lower()
+        if mode == "local" or (mode == "auto" and _local_runtime_available("onnxruntime")):
+            if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
+                raise MediaDeepfakeError(503, "local_video_ffmpeg_missing")
+            result = await asyncio.to_thread(analyze_video_local, video_bytes, filename)
+        elif mode == "sightengine":
+            if not settings.sightengine_user or not settings.sightengine_secret:
+                raise MediaDeepfakeError(503, "sightengine_credentials_or_plan")
+            result = await asyncio.to_thread(analyze_video_deepfake, video_bytes, filename, settings.sightengine_user, settings.sightengine_secret)
+            result["provider"] = "Sightengine"
+        else:
+            missing = "local_image_runtime_missing" if not _local_runtime_available("onnxruntime") else "local_video_ffmpeg_missing"
+            raise MediaDeepfakeError(503, missing)
     except MediaDeepfakeError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {
         **result,
-        "provider": "Sightengine",
+        "tipo": "video",
+        "detecao": "sinal_visual_de_geracao_ia" if result.get("ai_generated_score") is not None else "indisponivel",
+        "confianca": result.get("ai_generated_score"),
+        "media_validation": validation_result,
+        "provider": result.get("provider", "Sightengine"),
         "disclaimer": "Análise por amostragem de frames. A pontuação máxima é um sinal para investigar, não prova de manipulação ou autenticidade.",
     }
 
@@ -784,17 +969,45 @@ async def analyze_video(file: UploadFile = File(...), consent: bool = Form(defau
 async def analyze_image_link(url: str = Form(..., max_length=2_000), consent: bool = Form(default=False)):
     if not consent:
         raise HTTPException(status_code=400, detail="media_consent_required")
-    if not settings.sightengine_user or not settings.sightengine_secret:
-        raise HTTPException(status_code=503, detail="analysis_not_configured")
     try:
-        result = await asyncio.to_thread(
-            analyze_image_url, url, settings.sightengine_user, settings.sightengine_secret,
-        )
+        mode = settings.local_media_mode.strip().lower()
+        if mode not in {"local", "auto", "sightengine"}:
+            raise HTTPException(status_code=500, detail="local_media_mode_invalid")
+        if mode == "sightengine":
+            if not settings.sightengine_user or not settings.sightengine_secret:
+                raise HTTPException(status_code=503, detail="analysis_not_configured")
+            result = await asyncio.to_thread(analyze_image_url, url, settings.sightengine_user, settings.sightengine_secret)
+        elif mode in {"local", "auto"} and _local_runtime_available("onnxruntime"):
+            safe_url = validate_public_image_url(url)
+            image_bytes, image_type = await asyncio.to_thread(fetch_public_image, safe_url, MAX_IMAGE_BYTES)
+            if image_type not in {"image/jpeg", "image/png", "image/webp", "image/bmp"}:
+                raise MediaDeepfakeError(415, "invalid_image")
+            if not image_bytes:
+                raise MediaDeepfakeError(422, "invalid_image")
+            with Image.open(io.BytesIO(image_bytes)) as linked_image:
+                if linked_image.width <= 0 or linked_image.height <= 0 or linked_image.width * linked_image.height > MAX_IMAGE_PIXELS:
+                    raise MediaDeepfakeError(422, "invalid_image")
+            await asyncio.to_thread(validate_image, image_bytes)
+            result = await asyncio.to_thread(analyze_image_local, image_bytes)
+            if result.get("provider") != "EKTHETO local (Detectra v1 experimental)":
+                raise MediaDeepfakeError(503, "local_image_model_unavailable")
+            return {
+                "score": result["score"], "deepfake_score": None, "generator_scores": [],
+                "provider": result["provider"], "disclaimer": result["disclaimer"],
+            }
+        if mode in {"local", "auto"}:
+            raise MediaDeepfakeError(503, "local_image_runtime_missing")
+        if mode == "sightengine":
+            raise HTTPException(status_code=503, detail="analysis_not_configured")
     except MediaDeepfakeError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    except HTTPException:
+        raise
+    except OSError as exc:
+        raise HTTPException(status_code=502, detail="image_url_fetch_failed") from exc
     return {
         **result,
-        "provider": "Sightengine",
+        "provider": result.get("provider", "Sightengine"),
         "disclaimer": "Só foi analisado o ficheiro de imagem público indicado pela ligação. A análise não confirma a origem nem o contexto da imagem.",
     }
 

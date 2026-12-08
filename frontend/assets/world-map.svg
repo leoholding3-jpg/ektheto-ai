@@ -185,6 +185,6 @@
   <g id="radar-map-labels">
     <g fill="#555" font-family="Arial, sans-serif" font-size="14" font-weight="400"><circle cx="289.47" cy="74.31" r="3.5" stroke="#fff" stroke-width="1.5"/><text x="298.47" y="65.31">Portugal · Partilha</text></g>
     <g fill="#080808" font-family="Arial, sans-serif" font-size="14" font-weight="700"><circle cx="324.72" cy="156.01" r="3.5" stroke="#fff" stroke-width="1.5"/><text x="333.72" y="161.01">Angola · Origem</text></g>
-    <g fill="#555" font-family="Arial, sans-serif" font-size="14" font-weight="400"><circle cx="228.11" cy="154.08" r="3.5" stroke="#fff" stroke-width="1.5"/><text x="237.11" y="160.08">Brasil · Distribuidor</text></g>
+    <g fill="#555" font-family="Arial, sans-serif" font-size="14" font-weight="400"><circle cx="228.11" cy="154.08" r="3.5" stroke="#fff" stroke-width="1.5"/><text x="237.11" y="140.08">Brasil · Distribuidor</text></g>
   </g>
 </svg>

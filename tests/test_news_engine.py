@@ -1,8 +1,9 @@
-import asyncio
+﻿import asyncio
 from unittest.mock import AsyncMock, patch
 
 import httpx
 import pytest
+from urllib.parse import parse_qs, urlparse
 from fastapi.testclient import TestClient
 
 from backend.app import news
@@ -55,6 +56,28 @@ def test_google_rss_latest_does_not_filter_out_all_headlines():
     assert len(result["artigos"]) == 2
     assert result["artigos"][0]["sourceName"] == "Fonte A"
     assert result["artigos"][0]["description"] == "Economia"
+
+
+@pytest.mark.parametrize(
+    ("idioma", "pais", "expected_hl", "expected_gl", "expected_ceid"),
+    [("pt", "ao", "pt-PT", "AO", "AO:pt-PT"), ("pt", "br", "pt-BR", "BR", "BR:pt-BR"), ("pt", "pt", "pt-PT", "PT", "PT:pt-PT"), ("en", "ao", "en-AO", "AO", "AO:en"), ("en", "world", "en-US", "US", "US:en"), ("es", "pt", "es-PT", "PT", "PT:es")],
+)
+def test_google_news_search_uses_the_selected_language_and_country_edition(idioma, pais, expected_hl, expected_gl, expected_ceid):
+    response = httpx.Response(200, text="<rss><channel></channel></rss>")
+    client = StubClient(response)
+    asyncio.run(news.buscar_google_news_rss(client, "latest", pais, 5, idioma))
+    query = parse_qs(urlparse(client.calls[0][0]).query)
+
+    assert query["hl"] == [expected_hl]
+    assert query["gl"] == [expected_gl]
+    assert query["ceid"] == [expected_ceid]
+
+
+def test_news_sources_are_selected_to_match_the_interface_language():
+    # Euronews' public RSS endpoint currently rejects server requests with HTTP 406.
+    assert news.NEWS_RSS_FEEDS_BY_LANGUAGE["pt"] == ("un_news_pt", "africanews", "bbc_world")
+    assert news.NEWS_RSS_FEEDS_BY_LANGUAGE["en"] == ("bbc_world", "africanews", "le_monde_africa", "npr")
+    assert news.NEWS_RSS_FEEDS_BY_LANGUAGE["es"] == ("elpais_es", "africanews")
 
 
 def test_public_rss_feed_responding_with_html_is_reported_as_invalid_xml():
@@ -182,6 +205,7 @@ def test_news_search_cache_and_stale_fallback_keep_real_articles():
     assert set(first["provedores"]) == {*news.NEWS_RSS_FEEDS_BY_LANGUAGE["pt"], "google_news_rss"}
     assert first["provedores"]["un_news_pt"]["quantidade_artigos"] == 1
     assert first["provedores"]["bbc_world"]["estado"] == "ok"
+    assert first["idioma"] == "pt"
     assert len(first["artigos"]) == 1
 
     async def failed_get(self, url, params=None, headers=None):

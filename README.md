@@ -1,38 +1,42 @@
 # Ektheto
 
-Ektheto is a FastAPI application with a lightweight static/PWA frontend for
-investigating suspicious images. The current flow provides image analysis,
-optional Gemini observations, a live-on-open market-news search, session-only
-alert and video-link lists, a Gemini headline synthesis, and a manual map.
+Ektheto combines a FastAPI API, a Django ASGI admin/intelligence service, and a
+lightweight static/PWA frontend. The current flow provides experimental local
+image, video-frame, and audio checks; optional Gemini image observations and
+OpenAI audio transcription; live market-news search and headline synthesis;
+session-only alert and video-link lists; and a manual map.
 
 ## Architecture and current scope
 
-- `frontend/`: static PWA, deployable to Netlify or served by FastAPI
+- `frontend/`: static PWA, deployed to Vercel or served by FastAPI
 - `backend/app/`: API, image analysis, EXIF summary, news and image-source search
 - `netlify.toml`: publishes `frontend/` as a static Netlify site
 - `render.yaml`: Render web-service configuration for the FastAPI backend
 - `Dockerfile`: optional container deployment
 
-The FastAPI backend already runs on Linux through Render and the Linux-based
-Docker image. The PWA is browser-based, so it does not need a separate Linux
-desktop build. The Linux CI workflow checks the backend on Python 3.12 and
-3.13 and validates the frontend JavaScript.
+The backend is configured for Linux deployment through Render or Docker. The
+PWA is browser-based, so it does not need a separate Linux desktop build. The
+Linux CI workflow checks the backend on Python 3.12 and 3.13 and validates the
+frontend JavaScript.
 
-### Optional local AI models
+### Media verification models
 
-Ektheto currently uses Sightengine for image and deepfake scores and can use
-Gemini for optional visual observations. These services require their own API
-credentials. There is no local model bundled with the application: model
-weights are large, require a separate runtime, and can give unreliable results
-on manipulated or unfamiliar media. A score is an indicator for investigation,
-not proof that an image is authentic or fake. Do not download a collection of
-unvalidated models into the repository.
+The backend has experimental ONNX paths for local image analysis (Detectra v1),
+sampled video frames, and synthetic-speech analysis (Spectra-AASIST3). Model
+weights are not bundled: the first use may fetch pinned artifacts into the
+external `EKTHETO_MODEL_CACHE`. These are third-party research models, not models
+trained or owned by EKTHETO. Image weights are checksum-checked; audio loading is
+currently fail-closed because verified file checksums have not been configured.
+Local analysis also requires its runtime dependencies, and video requires
+`ffmpeg`/`ffprobe`. A missing dependency or model returns an unavailable error.
 
-For local experiments, use a separate Python 3.11 or 3.12 environment and
-select a specific, documented model and license before downloading its weights.
-Keep weights outside Git (for example in a local model cache); do not upload
-private investigation images to an external model service without authorization.
-The current backend does not load local model weights automatically.
+`LOCAL_MEDIA_MODE=local` or `auto` uses only the local path and never silently
+sends media to an external analysis provider. `LOCAL_MEDIA_MODE=sightengine`
+explicitly enables Sightengine for supported image, video, and audio checks.
+Gemini image observations and OpenAI audio transcription are separate options
+that send media to those providers only after user opt-in. Scores are experimental
+signals for investigation, not proof of authenticity. Keep model weights outside
+Git and do not upload private investigation media to a provider without consent.
 
 ### C++ development tools
 
@@ -77,15 +81,17 @@ never replace the active model on their own: an authorised reviewer must assess
 the model and approve it through the API. This protects investigations from
 unreviewed labels and preserves a record of the version and training size.
 
-The current neural model is for reviewed text and links. Image/video deepfake
-assessment continues through the configured analysis provider until a separate
-local visual model has been evaluated and integrated.
+The EKTHETO-owned neural code is an experimental candidate-training pipeline
+for reviewed text and links; it does not currently provide inference in the
+user-facing media checks. The local image/audio paths above use third-party
+research weights, and EKTHETO has no trained first-party deepfake model yet.
 
-Audio investigations can use the optional Gemini integration to transcribe
-and summarize WAV, MP3, FLAC, AIFF, AAC, and OGG files up to 14 MB. The user
-must explicitly consent before the backend sends audio to Google. This is a
-transcription and claim-extraction aid, not synthetic-voice detection or an
-authenticity verdict. Human-reviewed audio transcripts can be submitted as
+Audio can be checked by the experimental local Spectra-AASIST3 path when its
+runtime and checksum-verified model files are available. Transcription is a
+separate optional OpenAI integration for WAV, MP3, FLAC, AIFF, and OGG files up
+to 14 MB; the user must explicitly opt in before audio is sent. Transcription
+and claim extraction do not detect synthetic voices or establish authenticity.
+Human-reviewed audio transcripts can be submitted as
 `kind: "audio"` evidence and are eligible for the Ektheto reviewed-text
 candidate model; original audio is not used as model training input.
 
@@ -119,7 +125,7 @@ integrations.
 ```powershell
 python -m pip install -r requirements.txt
 copy .env.example .env
-# Set Sightengine credentials for live image analysis
+# Set LOCAL_MEDIA_MODE=sightengine only if you explicitly want provider analysis.
 python manage.py migrate
 python -m uvicorn backend.django_project.asgi:application --reload --host 127.0.0.1 --port 8000
 ```
@@ -140,7 +146,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
-# Set Sightengine credentials for live image analysis
+# Set LOCAL_MEDIA_MODE=sightengine only if you explicitly want provider analysis.
 python manage.py migrate
 python -m uvicorn backend.django_project.asgi:application --reload --host 127.0.0.1 --port 8000
 ```
@@ -150,8 +156,12 @@ JavaScript syntax checks on every push and pull request to `main`.
 
 ## Investigation providers
 
-- **Sightengine:** primary image-generation and optional deepfake scoring.
-  Requires `SIGHTENGINE_USER` and `SIGHTENGINE_SECRET`.
+- **Local media analysis:** experimental ONNX image, sampled-frame video, and
+  synthetic-speech paths. Missing runtime, verified weights, or `ffmpeg` makes
+  the corresponding operation unavailable; `auto` never falls back to a provider.
+- **Sightengine:** optional image, video, or speech scoring when
+  `LOCAL_MEDIA_MODE=sightengine` is explicitly selected. Requires
+  `SIGHTENGINE_USER` and `SIGHTENGINE_SECRET`.
 - **Gemini:** optional visual description and investigation prompts. The user
   must opt in before the image is sent to Google. Requires `GEMINI_API_KEY`;
   `GEMINI_MODEL` is optional.
@@ -170,29 +180,30 @@ The news page loads automatically after the first-use tutorial. The tutorial com
 The news search is executed by the backend. It sends only the query and country to public RSS sources; no image is uploaded by that search.
 
 
-## Netlify frontend and Render API
+## Vercel frontend and Render API
 
-The selected frontend address is `https://ektheto.netlify.app`, subject to
-availability in the Netlify account. `netlify.toml` publishes the `frontend/`
-directory without a build step. Create the Netlify site from the GitHub
-repository and confirm the publish directory is `frontend`.
+The selected frontend is published at `https://ektheto-ai.vercel.app/`.
+It is a static HTML/CSS/JavaScript app in `frontend/`; the initial deployment
+was uploaded as a folder without a build step. To update it, deploy the
+contents of `frontend/` to the existing Vercel project. GitHub auto-deploy is
+not configured, so a local code change is not live until that folder is
+uploaded again.
 
 The FastAPI backend runs as a separate Render service.
 `frontend/config.js` points deployed frontends to
 `https://ektheto-api.onrender.com` and keeps the API same-origin for local
 development. Update that URL if the Render service address changes. The
-Render `CORS_ORIGINS` setting includes `https://ektheto.netlify.app`; change
-it if Netlify assigns a different URL.
+Render `CORS_ORIGINS` setting includes `https://ektheto-ai.vercel.app`;
+keep it synchronized if the frontend domain changes. `render.yaml` mirrors
+this setting for future Render Blueprint deployments.
 
 `render.yaml` uses Render's **Free** web-service plan for preview/testing.
 Free services can sleep when idle and cold-start slowly, so this is not a
-reliable production plan. Netlify's subdomain is free if available; a custom
-`.com` domain must be registered and paid for separately. Netlify builds from
-the connected GitHub branch when changes are pushed.
-
+reliable production plan. Vercel's assigned subdomain is used; a custom
+`.com` domain must be registered and paid for separately.
 To diagnose the live connection after a deployment, run **Production smoke
 check** from the repository's GitHub Actions tab. It checks Render health,
-presence of the Sightengine configuration, Netlify CORS, and the frontend API
+presence of the Sightengine configuration, Vercel CORS, and the frontend API
 URL. It does not expose credentials or call Sightengine; credential validity
 still requires a real analysis request.
 
@@ -212,7 +223,7 @@ limits and billing terms for Sightengine, Gemini and optional news providers.
 - `POST /api/news/search`
 - `GET /api/news/sources/status` — status e histórico recente dos fornecedores de notícias
 - `POST /api/news/diagnostics` — diagnóstico limitado de DNS, TCP, TLS, HTTP e leitura dos feeds públicos; cacheado por 30 segundos
-- `POST /api/news/insights` — opt-in Gemini synthesis of supplied headlines; this does not train the model
+- `POST /api/news/insights` — opt-in headline synthesis (OpenAI when configured, otherwise Gemini); this does not train the model
 - `GET /api/news/tools`
 - `POST /api/news/tools/execute`
 - `GET /api/docs`

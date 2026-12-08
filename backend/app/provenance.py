@@ -21,6 +21,25 @@ _XMP_SAFE_FIELDS = {
 }
 _CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _MAX_XMP_BYTES = 2 * 1024 * 1024
+_MAX_IPTC_BYTES = 2 * 1024 * 1024
+_IPTC_SAFE_FIELDS = {
+    (2, 5): ("object_name", False),
+    (2, 25): ("keywords", True),
+    (2, 55): ("date_created", False),
+    (2, 60): ("time_created", False),
+    (2, 80): ("creator", False),
+    (2, 85): ("creator_title", False),
+    (2, 90): ("city", False),
+    (2, 95): ("region", False),
+    (2, 100): ("country_code", False),
+    (2, 101): ("country", False),
+    (2, 105): ("headline", False),
+    (2, 110): ("credit", False),
+    (2, 115): ("source", False),
+    (2, 116): ("copyright", False),
+    (2, 120): ("caption", False),
+    (2, 122): ("writer", False),
+}
 
 
 def _safe_text(value: Any, limit: int = 160) -> str | None:
@@ -95,6 +114,70 @@ def _read_xmp(image: Image.Image, data: bytes) -> tuple[dict[str, str], bool]:
     return result, True
 
 
+def _iptc_resources(image: Image.Image) -> tuple[bytes | None, bool]:
+    info = image.info
+    resources = info.get("photoshop")
+    if isinstance(resources, dict):
+        packet = resources.get(0x0404, resources.get("1028"))
+        if isinstance(packet, bytes):
+            return packet, True
+    packet = info.get("iptc")
+    if isinstance(packet, bytes):
+        return packet, True
+    return None, "photoshop" in {str(key).lower() for key in info} or "iptc" in {str(key).lower() for key in info}
+
+
+def _read_iptc(image: Image.Image) -> tuple[dict[str, Any], bool]:
+    packet, present = _iptc_resources(image)
+    if packet is None or len(packet) > _MAX_IPTC_BYTES:
+        return {}, present
+
+    datasets: list[tuple[int, int, bytes]] = []
+    offset = 0
+    utf8 = False
+    while offset + 5 <= len(packet):
+        if packet[offset] != 0x1C:
+            offset += 1
+            continue
+        record, dataset = packet[offset + 1], packet[offset + 2]
+        size = int.from_bytes(packet[offset + 3 : offset + 5], "big")
+        offset += 5
+        if size & 0x8000:
+            count = size & 0x7FFF
+            if count == 0 or count > 4 or offset + count > len(packet):
+                return {}, True
+            size = int.from_bytes(packet[offset : offset + count], "big")
+            offset += count
+        if size > _MAX_IPTC_BYTES or offset + size > len(packet):
+            return {}, True
+        value = packet[offset : offset + size]
+        offset += size
+        if (record, dataset) == (1, 90) and value == b"\x1b%G":
+            utf8 = True
+        datasets.append((record, dataset, value))
+
+    fields: dict[str, Any] = {}
+    for record, dataset, raw in datasets:
+        spec = _IPTC_SAFE_FIELDS.get((record, dataset))
+        if not spec:
+            continue
+        name, repeated = spec
+        try:
+            decoded = raw.decode("utf-8" if utf8 else "latin-1", errors="replace")
+        except (LookupError, UnicodeError):
+            continue
+        value = _safe_text(decoded)
+        if not value:
+            continue
+        if repeated:
+            values = fields.setdefault(name, [])
+            if len(values) < 20 and value not in values:
+                values.append(value)
+        else:
+            fields.setdefault(name, value)
+    return fields, present
+
+
 def inspect_image_provenance(data: bytes) -> dict[str, Any]:
     """Return file facts and metadata observations without sending or storing media."""
     if not data:
@@ -125,8 +208,7 @@ def inspect_image_provenance(data: bytes) -> dict[str, Any]:
                 "gps_data_present": bool(exif.get(34853)),
             }
             xmp_fields, xmp_present = _read_xmp(image, data)
-            info_keys = {str(key).lower() for key in image.info}
-            iptc_present = "photoshop" in info_keys or "iptc" in info_keys
+            iptc_fields, iptc_present = _read_iptc(image)
     except ValueError:
         raise
     except (
@@ -150,9 +232,12 @@ def inspect_image_provenance(data: bytes) -> dict[str, Any]:
             "height": height,
         },
         "metadata": {
-            "exif": {"status": "found" if populated_exif or exif_names else "absent", "fields": populated_exif},
+            "exif": {
+                "status": "found" if populated_exif else "present_unparsed" if exif_names else "absent",
+                "fields": populated_exif,
+            },
             "xmp": {"status": "found" if xmp_fields else "present_unparsed" if xmp_present else "not_detected", "fields": xmp_fields},
-            "iptc": {"status": "present_unparsed" if iptc_present else "not_detected"},
+            "iptc": {"status": "found" if iptc_fields else "present_unparsed" if iptc_present else "not_detected", "fields": iptc_fields},
             "c2pa": {"status": "not_checked"},
         },
         "interpretation": {

@@ -26,6 +26,7 @@ O backend Django serve também `/admin/` e as rotas de inteligência `/api/intel
 | `investigations:read` | Consultar apenas investigações da própria integração |
 | `investigations:write` | Criar investigações e adicionar evidências próprias |
 | `reviews:write` | Enviar avaliações para evidências da própria integração |
+| `reviews:verify` | Verificar uma avaliação e permitir a sua inclusão em treino (reservado a operadores confiáveis) |
 | `models:read` | Consultar versões de modelo publicadas |
 | `models:approve` | Aprovar uma versão candidata (reservado a operadores confiáveis) |
 | `sources:read` | Pesquisar fontes de imagem e notícias relacionadas |
@@ -54,8 +55,9 @@ O backend Django serve também `/admin/` e as rotas de inteligência `/api/intel
 | `GET` | `/api/v1/investigations/{id}` | `investigations:read` | — |
 | `POST` | `/api/v1/investigations/{id}/evidence` | `investigations:write` | JSON com `kind`, `value` e campos opcionais |
 | `POST` | `/api/v1/evidence/{id}/reviews` | `reviews:write` | JSON com `verdict`, `rationale`, `reviewer` |
+| `POST` | `/api/v1/reviews/{id}/verify` | `reviews:verify` | Sem corpo; regista a integração autenticada como verificadora |
 | `GET` | `/api/v1/models` | `models:read` | — |
-| `POST` | `/api/v1/models/{id}/approve` | `models:approve` | JSON com `approved_by` |
+| `POST` | `/api/v1/models/{id}/approve` | `models:approve` | JSON com `approved_by`, `evaluation_dataset_id`, `evaluation_examples`, `false_positive_rate` e `false_negative_rate` |
 
 ## Exemplos
 
@@ -82,7 +84,7 @@ O schema interativo fica em `/api/docs` e o OpenAPI JSON em `/api/openapi.json`.
 
 ## Limites e tratamento
 
-Uploads de imagem: ate 100 MB e 50 megapixels; video: MP4/MOV/WEBM ate 25 MB; audio: ate 14 MB. A deteccao de voz sintetica requer que o plano Sightengine inclua o modelo AI Speech. A transcricao OpenAI so recebe audio quando `include_transcription=true`. Respostas sao estimativas, nao certificam autenticidade.
+Uploads de imagem: ate 100 MB e 50 megapixels; video: MP4/MOV/WEBM ate 25 MB e 60 segundos; audio: ate 14 MB. `LOCAL_MEDIA_MODE=local` ou `auto` executa detetores experimentais no servidor EKTHETO e devolve indisponibilidade se faltarem runtime ou pesos verificados; nao ha fallback silencioso. Os pesos visuais/de voz atualmente sao de terceiros, nao treinados pela EKTHETO. Sightengine requer `LOCAL_MEDIA_MODE=sightengine`, credenciais e suporte do plano. A transcricao OpenAI so recebe audio quando `include_transcription=true`. Respostas sao estimativas, nao certificam autenticidade.
 
 Erros comuns: `401 api_key_required` ou `invalid_api_key`, `403 insufficient_scope`, `413` ficheiro demasiado grande, `415 audio_format`, `429` limite do fornecedor e `503` fornecedor não configurado. Envie `X-Request-ID` para correlacionar suporte; a EKTHETO também retorna um identificador nas respostas de validação.
 
@@ -91,3 +93,5 @@ Erros comuns: `401 api_key_required` ou `invalid_api_key`, `403 insufficient_sco
 Antes de oferecer credenciais a parceiros, configure URL estável, base de dados persistente, `API_KEY_SALT` aleatório e permanente, backups, limites por parceiro, monitorização, política de retenção e faturação/quotas dos fornecedores externos. O deploy atual usa o plano gratuito do Render e ainda não implementa rate limiting nem quotas de parceiro. Não anuncie SLA ou disponibilidade comercial até essas medidas estarem operacionais.
 
 Dados de investigações, evidências e revisões são cifrados na base de dados com Fernet. Configure `DATA_ENCRYPTION_KEY` antes de usar esses endpoints. Gere a chave com `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` e guarde-a num gestor de segredos independente da base de dados. Sem essa chave, os endpoints de investigação respondem `503 encrypted_storage_not_configured`. Faça backup e migre dados antigos com `python scripts/encrypt_existing_data.py` (pré-visualização) e depois `--apply`. Perder a chave torna os dados cifrados irrecuperáveis. O ciframento da base de dados não altera o tratamento de imagens/áudios enviados aos fornecedores externos.
+
+Uma avaliação enviada com `reviews:write` nunca fica verificada por declaração do cliente. Uma chave independente com `reviews:verify` é necessária para que um operador confiável a aprove e permita a sua inclusão em treino; a mesma integração que submeteu a avaliação não pode verificá-la.

@@ -8,7 +8,7 @@ class NewsSearchRequest(BaseModel):
     tema: str = Field(min_length=2, max_length=200)
     pais: Literal["ao", "br", "pt", "world"] = "ao"
     idioma: Literal["pt", "en", "es"] = "pt"
-    limite: int = Field(default=15, ge=1, le=30)
+    limite: int = Field(default=15, ge=10, le=30)
     force_refresh: bool = False
 
 
@@ -33,6 +33,7 @@ class ImageInvestigationSourcesRequest(BaseModel):
 
     query: str = Field(min_length=2, max_length=200)
     pais: Literal["ao", "br", "pt"] = "ao"
+    idioma: Literal["pt", "en", "es"] = "pt"
     limite: int = Field(default=3, ge=1, le=5)
 
     @field_validator("query")
@@ -74,10 +75,22 @@ class ReviewCreate(BaseModel):
     verdict: Literal["verified_true", "verified_false", "misleading", "synthetic", "unknown"]
     rationale: str = Field(min_length=10, max_length=10_000)
     reviewer: str = Field(min_length=2, max_length=160)
-    verified: bool = False
 
 
 class ModelApproval(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     approved_by: str = Field(min_length=2, max_length=160)
+    evaluation_dataset_id: str = Field(min_length=8, max_length=120)
+    evaluation_examples: int = Field(ge=1, le=1_000_000)
+    false_positive_rate: float = Field(ge=0, le=1)
+    false_negative_rate: float = Field(ge=0, le=1)
+
+
+class UserFeedbackCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    area: Literal["mobile", "audio", "video", "image", "links", "navigation", "other"]
+    rating: int | None = Field(default=None, ge=1, le=5)
+    message: str = Field(min_length=5, max_length=2000)
+    consent: Literal[True]

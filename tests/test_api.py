@@ -1,7 +1,9 @@
 from io import BytesIO
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import httpx
+import pytest
 from PIL import Image
 from fastapi.testclient import TestClient
 
@@ -48,7 +50,7 @@ def test_news_source_status_distinguishes_unconfigured_from_unverified():
     providers = {item["provider"]: item for item in response.json()["sources"]}
     assert "gnews" not in providers
     assert "gdelt" not in providers
-    assert {"bbc_world", "un_news_pt", "africanews", "le_monde_africa", "npr", "euronews", "google_news_rss"} == set(providers)
+    assert {"bbc_world", "un_news_pt", "africanews", "le_monde_africa", "npr", "euronews", "elpais_es", "google_news_rss"} == set(providers)
     assert providers["google_news_rss"]["status"] in {"nao_verificado", "ok", "degradado", "erro"}
 
 
@@ -117,12 +119,12 @@ def test_news_search_aggregates_providers_and_registers_partial_failures(caplog)
     ):
         response = client.post(
             "/api/news/search",
-            json={"tema": "Angola tecnologia", "pais": "ao", "limite": 5},
+        json={"tema": "Angola tecnologia", "pais": "ao", "idioma": "en", "limite": 15},
         )
 
     assert response.status_code == 200
     providers = response.json()["provedores"]
-    assert set(providers) == {"euronews", "bbc_world", "un_news_pt", "africanews", "le_monde_africa", "npr", "google_news_rss"}
+    assert set(providers) == {"bbc_world", "africanews", "le_monde_africa", "npr", "google_news_rss"}
     assert providers["bbc_world"]["artigos"][0]["titulo"] == "Headline sobre Angola"
     assert providers["africanews"]["estado"] == "erro"
     assert providers["africanews"]["codigo"] == "servico_indisponivel"
@@ -142,14 +144,15 @@ def test_news_tool_execution_uses_public_sources_without_api_keys():
             "/api/news/tools/execute",
             json={
                 "name": "pesquisar_noticias_na_hora",
-                "arguments": {"tema": "tecnologia", "pais": "br"},
+                "arguments": {"tema": "tecnologia", "pais": "br", "limite": 15},
             },
         )
 
     assert response.status_code == 200
     providers = response.json()["provedores"]
     assert all(provider["estado"] == "ok" for provider in providers.values())
-    assert len(providers) == mock_get.await_count == 7
+    assert len(providers) == 4
+    assert mock_get.await_count == 5  # Includes the Google News regional fallback.
 
 
 def test_investigation_sources_combines_text_only_image_and_news_searches():
@@ -277,7 +280,7 @@ def test_image_analysis_works_without_account():
     from backend.app.analyzer import ImageAnalysis
     from backend.app.main import settings
 
-    with patch.object(settings, "sightengine_user", "test-user"), patch.object(
+    with patch.object(settings, "local_media_mode", "sightengine"), patch.object(settings, "sightengine_user", "test-user"), patch.object(
         settings, "sightengine_secret", "test-secret"
     ), patch("backend.app.main.analyze_image", return_value=ImageAnalysis(score=0.87, deepfake_score=0.12)), patch(
         "backend.app.main.analyze_image_with_gemini", new_callable=AsyncMock
@@ -295,6 +298,311 @@ def test_image_analysis_works_without_account():
     mock_gemini.assert_not_awaited()
 
 
+def test_auto_image_analysis_never_falls_back_to_sightengine():
+    from backend.app.main import settings
+
+    with patch.object(settings, "local_media_mode", "auto"), patch.object(
+        settings, "sightengine_user", "configured-user"
+    ), patch.object(settings, "sightengine_secret", "configured-secret"), patch(
+        "backend.app.main._local_runtime_available", return_value=False
+    ), patch("backend.app.main.analyze_image") as provider:
+        response = client.post("/api/analyze", files={"file": ("image.png", make_image(), "image/png")})
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "local_image_runtime_missing"
+    provider.assert_not_called()
+
+
+def test_local_image_analysis_rejects_images_over_pixel_limit():
+    from backend.app.main import settings
+
+    output = BytesIO()
+    Image.new("RGB", (10_001, 5_000), color=(20, 30, 40)).save(output, format="PNG", optimize=True)
+    with (
+        patch.object(settings, "local_media_mode", "local"),
+        patch("backend.app.main.analyze_image_local") as detector,
+    ):
+        response = client.post(
+            "/api/analyze",
+            files={"file": ("large.png", output.getvalue(), "image/png")},
+        )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "dimensions"
+    detector.assert_not_called()
+
+
+def test_audio_transcription_requires_server_consent_and_stays_independent_of_detector():
+    from backend.app.main import settings
+
+    assessment = {
+        "resumo": "Short summary.",
+        "transcricao": "Hello there.",
+        "idioma": "English",
+        "pontos_a_verificar": [],
+        "limitacoes": "Transcript may be inaccurate.",
+    }
+    audio = b"ID3\x04\x00\x00\x00\x00\x00\x00\xff\xfb\x90\x64" + bytes(32)
+    with (
+        patch.object(settings, "local_media_mode", "auto"),
+        patch.object(settings, "openai_api_key", "test-key"),
+        patch("backend.app.main._local_runtime_available", return_value=False),
+        patch("backend.app.main.validate_media_file", return_value={"valido": True, "tipo": "audio", "mimeType": "audio/mpeg", "codecDetetado": "mp3", "codecSuportado": True}),
+        patch("backend.app.main.analyze_audio_with_openai", new=AsyncMock(return_value=assessment)) as transcriber,
+        patch("backend.app.main.analyze_audio_local") as detector,
+    ):
+        no_consent = client.post("/api/analyze-audio", files={"file": ("voice.mp3", audio, "audio/mpeg")})
+        response = client.post(
+            "/api/analyze-audio",
+            files={"file": ("voice.mp3", audio, "audio/mpeg")},
+            data={"consent": "true", "include_transcription": "true", "language": "en"},
+        )
+
+    assert no_consent.status_code == 400
+    assert no_consent.json()["detail"] == "audio_consent_required"
+    assert response.status_code == 200
+    assert response.json()["deepfake_detection"] == {"estado": "erro", "codigo": "local_audio_runtime_missing"}
+    assert response.json()["transcription"] == {"estado": "ok", "avaliacao": assessment}
+    transcriber.assert_awaited_once()
+    detector.assert_not_called()
+
+
+def test_audio_upload_rejects_text_renamed_to_mp3_before_any_provider_call():
+    response = client.post(
+        "/api/analyze-audio",
+        files={"file": ("voice.mp3", b"this is plain text", "audio/mpeg")},
+        data={"consent": "true", "include_transcription": "true"},
+    )
+    assert response.status_code == 415
+    assert response.json()["detail"] == "formato_nao_suportado"
+    assert not list(Path(".media-tmp").glob("ektheto-media-*"))
+    from backend.app.bug_registry import recent_bugs
+    assert any(item["path"] == "/api/analyze-audio" and item["status"] == 415 for item in recent_bugs())
+
+
+def test_video_upload_rejects_text_renamed_to_mp4_before_analysis():
+    with patch("backend.app.main.analyze_video_local") as analyzer:
+        response = client.post(
+            "/api/analyze-video",
+            files={"file": ("movie.mp4", b"this is plain text", "video/mp4")},
+            data={"consent": "true"},
+        )
+    assert response.status_code == 415
+    assert response.json()["detail"] == "formato_nao_suportado"
+    analyzer.assert_not_called()
+    assert not list(Path(".media-tmp").glob("ektheto-media-*"))
+
+
+def test_feedback_requires_consent_and_stores_only_approved_fields():
+    from backend.app import main
+
+    class FakeDB:
+        def __init__(self):
+            self.rows = []
+        def add(self, row):
+            self.rows.append(row)
+        def commit(self):
+            pass
+        def refresh(self, row):
+            row.id = "feedback-test-id"
+        def rollback(self):
+            pass
+
+    fake_db = FakeDB()
+    def override_db():
+        yield fake_db
+
+    app.dependency_overrides[main.get_db] = override_db
+    try:
+        with patch("backend.app.main.require_encryption_key"):
+            response = client.post("/api/feedback", json={"area": "mobile", "rating": 4, "message": "Buttons are hard to tap.", "consent": True})
+        assert response.status_code == 201
+        assert response.json() == {"id": "feedback-test-id", "status": "received"}
+        row = fake_db.rows[0]
+        assert row.area == "mobile" and row.rating == 4
+        assert row.message == "Buttons are hard to tap."
+        assert not hasattr(row, "email") and not hasattr(row, "ip_address")
+    finally:
+        app.dependency_overrides.pop(main.get_db, None)
+
+    no_consent = client.post("/api/feedback", json={"area": "mobile", "message": "Buttons are hard to tap.", "consent": False})
+    assert no_consent.status_code == 422
+
+
+def test_reviews_require_separate_privileged_verification_before_training():
+    from types import SimpleNamespace
+
+    from fastapi import BackgroundTasks, HTTPException
+    from pydantic import ValidationError
+
+    from backend.app.auth import VALID_API_SCOPES
+    from backend.app.main import partner_verify_review, review_evidence
+    from backend.app.models import Evidence, Investigation, Review
+    from backend.app.schemas import ReviewCreate
+
+    class FakeDB:
+        def __init__(self):
+            self.evidence = Evidence(id="evidence-id", investigation_id="investigation-id", kind="text", value="claim")
+            self.investigation = Investigation(id="investigation-id", title="case title", created_by="submitter")
+            self.review = None
+
+        def get(self, model, identifier):
+            if model is Evidence and identifier == self.evidence.id:
+                return self.evidence
+            if model is Investigation and identifier == self.investigation.id:
+                return self.investigation
+            if model is Review and self.review and identifier == self.review.id:
+                return self.review
+            return None
+
+        def add(self, record):
+            record.id = "review-id"
+            self.review = record
+
+        def commit(self):
+            pass
+
+        def refresh(self, _record):
+            pass
+
+    with pytest.raises(ValidationError):
+        ReviewCreate.model_validate({
+            "verdict": "verified_false",
+            "rationale": "This claim conflicts with the primary source.",
+            "reviewer": "partner-reviewer",
+            "verified": True,
+        })
+
+    db = FakeDB()
+    payload = ReviewCreate(
+        verdict="verified_false",
+        rationale="This claim conflicts with the primary source.",
+        reviewer="partner-reviewer",
+    )
+    submitted = review_evidence("evidence-id", payload, client=SimpleNamespace(name="submitter"), db=db)
+    assert submitted["verified"] is False
+    assert submitted["training_candidate_check"] is False
+    assert db.review.verified_by is None
+    assert db.review.submitted_by == "submitter"
+
+    assert "reviews:verify" in VALID_API_SCOPES
+    tasks = BackgroundTasks()
+    with pytest.raises(HTTPException) as self_verify:
+        partner_verify_review("review-id", tasks, client=SimpleNamespace(name="submitter"), db=db)
+    assert self_verify.value.status_code == 403
+
+    verified = partner_verify_review(
+        "review-id", tasks, client=SimpleNamespace(name="trusted-verifier"), db=db
+    )
+    assert verified == {
+        "id": "review-id",
+        "verified": True,
+        "verified_by": "trusted-verifier",
+        "training_candidate_check": True,
+    }
+    assert len(tasks.tasks) == 1
+
+
+def test_model_approval_records_independent_test_metrics():
+    import json
+    from types import SimpleNamespace
+
+    from pydantic import ValidationError
+
+    from backend.app.main import approve_model
+    from backend.app.schemas import ModelApproval
+
+    with pytest.raises(ValidationError):
+        ModelApproval.model_validate({"approved_by": "trusted reviewer"})
+
+    payload = ModelApproval(
+        approved_by="trusted reviewer",
+        evaluation_dataset_id="heldout-2026-q4",
+        evaluation_examples=240,
+        false_positive_rate=0.04,
+        false_negative_rate=0.08,
+    )
+    model = SimpleNamespace(
+        id="model-id",
+        version="text-risk-v2",
+        status="candidate",
+        metrics_json='{"training_accuracy":0.99}',
+        approved_by=None,
+    )
+
+    class EmptyResults:
+        def __iter__(self):
+            return iter(())
+
+        def all(self):
+            return []
+
+    class FakeDB:
+        def get(self, _model_type, _identifier):
+            return model
+
+        def scalars(self, _query):
+            return EmptyResults()
+
+        def commit(self):
+            pass
+
+    response = approve_model("model-id", payload, db=FakeDB())
+    metrics = json.loads(model.metrics_json)
+    assert response["status"] == "active"
+    assert metrics["training_accuracy"] == 0.99
+    evaluation = metrics["independent_evaluation"]
+    assert {key: value for key, value in evaluation.items() if key != "recorded_at"} == {
+        "dataset_id": "heldout-2026-q4",
+        "examples": 240,
+        "false_positive_rate": 0.04,
+        "false_negative_rate": 0.08,
+    }
+    from datetime import datetime
+    datetime.fromisoformat(evaluation["recorded_at"])
+
+
+def test_local_image_url_download_stops_at_configured_byte_limit():
+    from backend.app.main import settings
+    from backend.app.media_deepfake import MediaDeepfakeError
+
+    with (
+        patch.object(settings, "local_media_mode", "auto"),
+        patch("backend.app.main._local_runtime_available", return_value=True),
+        patch("backend.app.main.MAX_IMAGE_BYTES", 10),
+        patch("backend.app.main.fetch_public_image", side_effect=MediaDeepfakeError(413, "image_too_large")),
+        patch("backend.app.main.analyze_image_local") as detector,
+    ):
+        response = client.post(
+            "/api/analyze-image-url",
+            data={"url": "https://images.example/image.jpg", "consent": "true"},
+        )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "image_too_large"
+    detector.assert_not_called()
+
+
+def test_local_image_url_does_not_follow_redirects():
+    from backend.app.main import settings
+    from backend.app.media_deepfake import MediaDeepfakeError
+
+    with (
+        patch.object(settings, "local_media_mode", "auto"),
+        patch("backend.app.main._local_runtime_available", return_value=True),
+        patch("backend.app.main.fetch_public_image", side_effect=MediaDeepfakeError(422, "image_url_fetch_failed")),
+        patch("backend.app.main.analyze_image_local") as detector,
+    ):
+        response = client.post(
+            "/api/analyze-image-url",
+            data={"url": "https://images.example/image.jpg", "consent": "true"},
+        )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "image_url_fetch_failed"
+    detector.assert_not_called()
+
+
 def test_image_analysis_runs_gemini_only_after_explicit_opt_in():
     from backend.app.analyzer import ImageAnalysis
 
@@ -308,6 +616,7 @@ def test_image_analysis_runs_gemini_only_after_explicit_opt_in():
     }
     mock_gemini = AsyncMock(return_value=assessment)
     with (
+        patch.object(settings, "local_media_mode", "sightengine"),
         patch.object(settings, "sightengine_user", "test-user"),
         patch.object(settings, "sightengine_secret", "test-secret"),
         patch.object(settings, "gemini_api_key", "test-gemini-key"),
@@ -340,6 +649,7 @@ def test_gemini_failure_keeps_sightengine_result_and_registers_provider_error(ca
     from backend.app.gemini import GeminiServiceError
 
     with (
+        patch.object(settings, "local_media_mode", "sightengine"),
         patch.object(settings, "sightengine_user", "test-user"),
         patch.object(settings, "sightengine_secret", "test-secret"),
         patch.object(settings, "gemini_api_key", "test-gemini-key"),

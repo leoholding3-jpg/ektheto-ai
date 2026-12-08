@@ -2,7 +2,7 @@ import hashlib
 from io import BytesIO
 
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 from backend.app.main import app
 from backend.app.provenance import inspect_image_provenance
@@ -19,6 +19,26 @@ def make_jpeg(exif: dict[int, str] | None = None) -> bytes:
         tags[tag] = value
     image.save(output, format="JPEG", exif=tags)
     return output.getvalue()
+
+
+def make_jpeg_with_iptc() -> bytes:
+    jpeg = make_jpeg()
+
+    def dataset(record: int, number: int, value: bytes) -> bytes:
+        return b"\x1c" + bytes((record, number)) + len(value).to_bytes(2, "big") + value
+
+    iptc = b"".join([
+        dataset(1, 90, b"\x1b%G"),
+        dataset(2, 80, "T\u00e9st Creator".encode("utf-8")),
+        dataset(2, 25, "\u00c1frica".encode("utf-8")),
+        dataset(2, 120, "Legenda de teste".encode("utf-8")),
+    ])
+    resource = b"8BIM\x04\x04\x00\x00" + len(iptc).to_bytes(4, "big") + iptc
+    if len(iptc) % 2:
+        resource += b"\x00"
+    payload = b"Photoshop 3.0\x00" + resource
+    app13 = b"\xff\xed" + (len(payload) + 2).to_bytes(2, "big") + payload
+    return jpeg[:2] + app13 + jpeg[2:]
 
 
 def test_provenance_reports_file_hash_properties_and_missing_metadata():
@@ -54,6 +74,13 @@ def test_provenance_extracts_selected_exif_without_gps_coordinates():
     assert "gps_coordinates" not in report["metadata"]["exif"]["fields"]
 
 
+def test_provenance_does_not_call_unparsed_exif_tags_absent():
+    report = inspect_image_provenance(make_jpeg({270: "Unparsed description"}))
+
+    assert report["metadata"]["exif"]["status"] == "present_unparsed"
+    assert report["metadata"]["exif"]["fields"] == {}
+
+
 def test_provenance_reads_standard_jpeg_xmp_fields():
     image = make_jpeg()
     packet = (
@@ -77,6 +104,30 @@ def test_provenance_reads_standard_jpeg_xmp_fields():
     }
 
 
+def test_provenance_reads_selected_iptc_iim_fields_from_jpeg_resource():
+    report = inspect_image_provenance(make_jpeg_with_iptc())
+
+    assert report["metadata"]["iptc"]["status"] == "found"
+    assert report["metadata"]["iptc"]["fields"] == {
+        "creator": "T\u00e9st Creator",
+        "keywords": ["\u00c1frica"],
+        "caption": "Legenda de teste",
+    }
+
+
+def test_provenance_reads_xmp_packet_from_png_text_chunk():
+    output = BytesIO()
+    png_info = PngImagePlugin.PngInfo()
+    png_info.add_text(
+        "XML:com.adobe.xmp",
+        '<x:xmpmeta xmlns:x="adobe:ns:meta/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><rdf:RDF><rdf:Description xmp:CreatorTool="Local test"/></rdf:RDF></x:xmpmeta>',
+    )
+    Image.new("RGB", (12, 12), color=(4, 5, 6)).save(output, format="PNG", pnginfo=png_info)
+
+    report = inspect_image_provenance(output.getvalue())
+    assert report["metadata"]["xmp"] == {"status": "found", "fields": {"software": "Local test"}}
+
+
 def test_metadata_inspection_endpoint_does_not_require_ai_provider():
     response = client.post(
         "/api/metadata/inspect",
@@ -85,6 +136,18 @@ def test_metadata_inspection_endpoint_does_not_require_ai_provider():
 
     assert response.status_code == 200
     assert response.json()["metadata"]["c2pa"]["status"] == "not_checked"
+
+
+def test_metadata_inspection_endpoint_returns_iptc_fields_for_the_uploaded_bytes():
+    data = make_jpeg_with_iptc()
+    response = client.post(
+        "/api/metadata/inspect",
+        files={"file": ("with-iptc.jpg", data, "image/jpeg")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["file"]["sha256"] == hashlib.sha256(data).hexdigest()
+    assert response.json()["metadata"]["iptc"]["fields"]["caption"] == "Legenda de teste"
 
 
 def test_provenance_rejects_non_image_bytes():

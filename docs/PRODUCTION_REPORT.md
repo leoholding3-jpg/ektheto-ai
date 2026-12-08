@@ -2,56 +2,57 @@
 
 ## Current state
 
-The codebase uses FastAPI and a static PWA. Supabase, PostgreSQL persistence,
-authentication and the unused NASA tools have been removed from the current
-runtime. The interface stores history only in the browser tab session and does
-not persist uploaded images.
+The repository contains a FastAPI API, a static PWA, and a Django ASGI admin
+and intelligence service. Investigation records use the configured Fernet key;
+partner APIs use scoped API keys. The browser stores its analysis history in the
+current session and uploaded media is not persisted by the application.
 
-The image investigation flow includes:
+Media analysis is experimental. `LOCAL_MEDIA_MODE=local` or `auto` uses only
+the local path and fails closed if its runtime or verified model weights are
+missing. The image ONNX weights are third-party and checksum-pinned. The audio
+weights currently have no configured checksums, so the local audio detector
+cannot safely load them. Video samples frames locally with ffmpeg and does not
+detect facial manipulation or audio. Sightengine is available only when
+`LOCAL_MEDIA_MODE=sightengine` is explicitly selected and its credentials and
+plan support the requested analysis. Gemini image observations and OpenAI
+audio transcription are separate opt-in requests.
 
-- Sightengine as the primary image-analysis provider.
-- Optional Gemini image analysis only after explicit user consent.
-- Local EXIF summary with GPS coordinates withheld.
-- User-triggered text search against Wikimedia Commons and available news
-  providers. The image is not sent to these search providers.
-- A manual map without fabricated distribution charts or sample cases.
+The reviewed EKTHETO-owned neural model is currently limited to text and link
+signals. EKTHETO does not yet own or train a deepfake image, video, or audio
+detector.
 
 ## Deployment status
 
 No Netlify site, Render deployment, custom domain, Cloudflare configuration,
-or new GitHub push was performed. `netlify.toml` publishes the `frontend/`
-directory and `render.yaml` allows the chosen `https://ektheto.netlify.app`
-origin. The Netlify name must still be claimed in an account and is subject to
-availability. Render's free service can sleep, and a custom `.com` domain
-requires paid registration.
+or GitHub push was performed from this workspace. `netlify.toml` publishes
+`frontend/`; `render.yaml` defines the API service and requires its secret
+values, including a persistent `DATABASE_URL`, to be configured in Render.
+The repository does not provision a PostgreSQL database. The Render service is
+configured for the free plan and may sleep.
 
-The local `.env` is ignored by Git and was not edited. Any former Supabase
-values in that file are no longer read by the application; remove them locally
-if they are no longer needed.
+The local `.env` was not edited and secret values were not included in this
+report.
 
-## Remaining release requirements
+## Release requirements
 
-1. Claim the Netlify site name and verify it serves the static frontend.
-2. Deploy the FastAPI service on Render, then set its public URL in
-   `frontend/config.js` and run the frontend deployment again.
-3. Provide valid Sightengine credentials and test a real image-analysis
-   request.
-4. Provide a Gemini key if the optional provider is to be enabled; verify it
-   with an explicit, consented request.
-5. Decide whether to use the free Render preview or a paid always-on plan.
-6. Register a custom domain if desired, then configure DNS and HTTPS.
-7. Configure Cloudflare protections if a custom domain is added, matching the
-   selected plan and traffic needs; no Cloudflare settings have been applied
-   from this workspace.
-8. Push the reviewed changes to the authorized GitHub repository.
-9. Configure log alerts and run production smoke tests after deployment.
+1. Publish the frontend and backend, then confirm the configured API URL and
+   allowed CORS origin match.
+2. Configure a persistent PostgreSQL database, run both Alembic and Django
+   migrations, and set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`,
+   `API_KEY_SALT`, and `DATA_ENCRYPTION_KEY` in the host's secret manager.
+3. Confirm the health endpoint reports database status and media readiness
+   accurately on the deployed instance.
+4. If provider checks are enabled, configure credentials and explicitly select
+   the provider mode. Exercise each provider only with consented test media.
+5. Review storage retention, backups, per-partner quotas, logging, and
+   monitoring before production use.
+6. Run production smoke tests after deployment and review the results.
 
-## Verification
+## Local verification
 
-- `python -m pytest tests -q`: 26 tests passed.
-- `python -m compileall -q backend tests`: passed.
-- `node --check frontend/app.js`: passed.
-- `git diff --check`: passed.
-- Live Wikimedia Commons query with generic terms returned three results.
-- Sightengine and Gemini were not called live; those calls require configured
-  credentials and an explicit image-analysis request.
+- Backend suite: 86 tests passed during the current audit.
+- Frontend JavaScript syntax checks passed.
+- Django's installed management checks could not run in this Windows
+  environment because Django is not installed in the active Python runtime.
+- No live deployment, external provider request, or real-media detector test
+  was performed.

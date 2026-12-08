@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 
 
 API_BASE_URL = "https://ektheto-api.onrender.com"
-FRONTEND_ORIGIN = "https://ektheto.netlify.app"
+FRONTEND_ORIGIN = "https://ektheto-ai.vercel.app"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -35,7 +35,7 @@ def check_render_health() -> None:
     )
 
 
-def check_netlify_cors() -> None:
+def check_vercel_cors() -> None:
     request = Request(
         f"{API_BASE_URL}/api/analyze",
         headers={
@@ -52,7 +52,7 @@ def check_netlify_cors() -> None:
         raise RuntimeError(
             f"Render CORS does not allow the configured frontend origin: {FRONTEND_ORIGIN}"
         )
-    print("PASS: Render CORS allows the Netlify frontend")
+    print("PASS: Render CORS allows the Vercel frontend")
 
 
 def check_frontend_api_url() -> None:
@@ -67,7 +67,7 @@ def check_frontend_api_url() -> None:
 def main() -> None:
     check_frontend_api_url()
     check_render_health()
-    check_netlify_cors()
+    check_vercel_cors()
 
 
 if __name__ == "__main__":

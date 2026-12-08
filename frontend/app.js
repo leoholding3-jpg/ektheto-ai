@@ -747,6 +747,17 @@ function saveHistory(items) {
   safeStorageSet(sessionStorage, "ektheto-history", JSON.stringify(items));
 }
 
+function addHistoryActivity(kind, name, summary) {
+  const item = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    kind,
+    name,
+    summary,
+    createdAt: new Date().toISOString(),
+  };
+  saveHistory([item, ...getHistory()].slice(0, 30));
+}
+
 function readSessionList(key) {
   try {
     const value = JSON.parse(safeStorageGet(sessionStorage, key) || "[]");
@@ -816,7 +827,9 @@ function showApp(route = "analisar") {
   renderPage(route);
 }
 
-document.querySelector("[data-onboarding='1']").addEventListener("click", () => {   showSlide(0); });
+document.querySelector("[data-onboarding='1']").addEventListener("click", () => {
+  showSlide(0);
+});
 document.querySelector("#onboarding-skip").addEventListener("click", () => {
   safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "");
   safeStorageSet(sessionStorage, "ektheto-onboarded-deepfake-v7", "true");
@@ -1043,7 +1056,13 @@ async function analyzeSelectedVideo(event) {
 }
 
 function bindImageLinkAnalysis() {
-  document.querySelector("#image-url-form").addEventListener("submit", analyzeImageUrl);
+  const form = document.querySelector("#image-url-form");
+  form.addEventListener("submit", analyzeImageUrl);
+  form.querySelector("#image-url-input").addEventListener("input", () => {
+    form.querySelector("#image-url-result")?.replaceChildren();
+    const status = form.querySelector("#image-url-status");
+    if (status) status.textContent = "";
+  });
 }
 
 async function analyzeImageUrl(event) {
@@ -1066,6 +1085,7 @@ async function analyzeImageUrl(event) {
     const linkMascot = payload.risk_level === "caution" ? "think" : "trust";
     result.innerHTML = `<article class="audio-result-card site-link-result"><span class="analysis-eyebrow">Análise estrutural da ligação</span><div class="mascot-reaction" data-mascot-state="${linkMascot}"><img src="/assets/ektheto-mascot-${linkMascot}.png" alt="" loading="lazy"><p>${linkMascot === "think" ? "Pára e confirma o domínio e a fonte antes de continuar." : "Não apareceram sinais óbvios; isto não garante que o site seja seguro."}</p></div><h3>${escapeHtml(levelText)}</h3><dl><div><dt>Domínio</dt><dd>${escapeHtml(payload.domain || "—")}</dd></div><div><dt>Protocolo</dt><dd>${escapeHtml(String(payload.scheme || "—").toUpperCase())}</dd></div></dl>${signals}<p class="audio-disclaimer">${escapeHtml(payload.disclaimer || "A análise não confirma a segurança do site.")}</p></article>`;
     status.textContent = "Análise da ligação concluída.";
+    addHistoryActivity("site-link", payload.domain || "Ligação analisada", levelText);
   } catch (error) {
     const messages = { site_link_invalid: "Introduz uma ligação HTTP ou HTTPS válida.", site_link_credentials: "A ligação contém credenciais incorporadas. Remove-as antes de continuar.", site_link_not_public: "Este endereço aponta para uma rede privada e não pode ser verificado.", url_error: "Não foi possível interpretar esta ligação." };
     status.textContent = error instanceof TypeError ? "Não foi possível concluir. Tenta novamente." : messages[error.message] || "Não foi possível analisar esta ligação.";
@@ -1205,11 +1225,17 @@ function renderImageMetadata(metadata, provenance) {
 
 function renderHistory() {
   const items = getHistory();
-  const list = items.length ? items.map((item) => `
-    <button class="history-item" type="button" data-route="resultado-${item.id}">
-      <span><strong>${escapeHtml(item.name)}</strong><small>${new Date(item.createdAt).toLocaleString(getDateLocale())}</small></span>
+  const list = items.length ? items.map((item) => {
+    const date = new Date(item.createdAt).toLocaleString(getDateLocale());
+    if (item.kind === "site-link" || item.kind === "news-search") {
+      const kindLabel = item.kind === "site-link" ? "Ligação analisada" : "Pesquisa de notícias";
+      return `<div class="history-item"><span><strong>${escapeHtml(item.name)}</strong><small>${kindLabel} · ${escapeHtml(item.summary || "")}</small><small>${date}</small></span></div>`;
+    }
+    return `<button class="history-item" type="button" data-route="resultado-${item.id}">
+      <span><strong>${escapeHtml(item.name)}</strong><small>${date}</small></span>
       <span class="history-result">${Math.round(item.score * 100)}%</span>
-    </button>`).join("") : '<p class="empty-state">Ainda não fizeste nenhuma pesquisa nesta sessão.</p>';
+    </button>`;
+  }).join("") : '<p class="empty-state">Ainda não fizeste nenhuma pesquisa nesta sessão.</p>';
   pageContent.innerHTML = `
     <section class="page">
       ${pageHeading("Histórico")}
@@ -1477,8 +1503,14 @@ function renderNewsSearchResults(payload) {
   const entries = Object.entries(payload.provedores || {});
   const names = { euronews: "Euronews Portugal", bbc_world: "BBC News Mundo", un_news_pt: "ONU News Portugues", africanews: "Africanews", le_monde_africa: "Le Monde Africa", npr: "NPR News", google_news_rss: "Google Noticias Angola e fontes locais", cache: "Cache EKTHETO" };
   const articles = entries.flatMap(([provider, result]) => (result.artigos || []).map((article) => ({ ...article, provider: names[provider] || provider })));
-  const uniqueArticles = [...new Map(articles.map((article) => [article.url, article])).values()]
+  const sortedArticles = [...new Map(articles.map((article) => [article.url, article])).values()]
     .sort((left, right) => newsDateTimestamp(right.data_publicacao) - newsDateTimestamp(left.data_publicacao));
+  const freshnessCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const uniqueArticles = sortedArticles.filter((article) => {
+    const timestamp = newsDateTimestamp(article.data_publicacao);
+    return timestamp > 0 && timestamp >= freshnessCutoff && timestamp <= Date.now() + 24 * 60 * 60 * 1000;
+  });
+  const omittedOlderCount = sortedArticles.length - uniqueArticles.length;
   const statusCards = entries.map(([provider, result]) => {
     const label = names[provider] || provider;
     const stateLabels = { ok: "Operacional", degradado: "Degradado", erro: "Indisponivel", nao_configurado: "Nao configurado", nao_verificado: "Nao verificado" };
@@ -1499,13 +1531,16 @@ function renderNewsSearchResults(payload) {
   const leadCard = lead ? `<article class="news-lead-story">${newsArticleMedia(lead)}<span class="news-story-source">${leadLabel} ? ${escapeHtml(lead.fonte)} ? ${escapeHtml(lead.provider)} ? ${escapeHtml(formatNewsDate(lead.data_publicacao))}</span><h3><a href="${escapeHtml(lead.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.titulo)}</a></h3><span class="story-caveat">Abre a fonte original para ler a reportagem completa.</span></article>` : '<p class="empty-state">Nao foram encontradas noticias para esta pesquisa nas fontes consultadas. Tenta outras palavras.</p>';
   const articleCards = uniqueArticles.slice(1).map((article) => `<article class="news-story-card">${newsArticleMedia(article)}<span class="news-story-source">${escapeHtml(article.fonte)} ? ${escapeHtml(article.provider)} ? ${escapeHtml(formatNewsDate(article.data_publicacao))}</span><h3><a href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(article.titulo)}</a></h3><span class="story-caveat">Abre a fonte original para ler a reportagem completa.</span></article>`).join("");
   const noResultsProviders = entries.map(([, result]) => result);
-  const noResultsReason = !uniqueArticles.length && noResultsProviders.every((provider) => provider.estado === "nao_configurado")
+  const noResultsReason = !uniqueArticles.length && omittedOlderCount
+    ? `As fontes devolveram ${omittedOlderCount} notícia(s) antiga(s) ou sem data verificável. A EKTHETO mostra notícias dos últimos 30 dias; tenta novamente mais tarde ou ajusta a pesquisa.`
+    : !uniqueArticles.length && noResultsProviders.every((provider) => provider.estado === "nao_configurado")
     ? "Ainda não há fornecedores de notícias configurados."
     : !uniqueArticles.length && !noResultsProviders.some((provider) => provider.estado === "ok")
       ? "As fontes não responderam. Tenta novamente mais tarde."
       : "Não foram encontradas notícias para esta pesquisa. Tenta outras palavras.";
   const emptyMessage = !uniqueArticles.length ? `<p class="news-empty-message">${noResultsReason}</p>` : "";
-  return `<p class="news-result-count">${uniqueArticles.length ? `${uniqueArticles.length} notícia(s) ${payload.tema?.toLowerCase() === "latest" ? "recentes" : "relacionadas"}` : "Notícias"}</p>${uniqueArticles.length ? `${leadCard}${articleCards ? `<h3 class="news-related-heading">${payload.tema?.toLowerCase() === "latest" ? "Mais notícias" : "Outras notícias relacionadas"}</h3><div class="news-story-list">${articleCards}</div>` : ""}` : emptyMessage}<details class="news-provider-details" ${uniqueArticles.length ? "" : "open"}><summary>Estado das fontes de notícias</summary><div class="news-provider-statuses">${statusCards}</div><button class="secondary-button" type="button" data-action="diagnose-news">Diagnosticar ligacao das fontes</button><div class="news-diagnostic-results" aria-live="polite"></div></details>`;
+  const matchNote = uniqueArticles.length && payload.tema?.toLowerCase() !== "latest" ? `<p class="news-search-match-note">A pesquisa encontrou ${uniqueArticles.length} resultado(s) dos últimos 30 dias com correspondência parcial a «${escapeHtml(payload.tema)}».</p>` : "";
+  return `<p class="news-result-count">${uniqueArticles.length ? `${uniqueArticles.length} notícia(s) ${payload.tema?.toLowerCase() === "latest" ? "recentes" : "relacionadas"}` : "Notícias"}</p>${matchNote}${uniqueArticles.length ? `${leadCard}${articleCards ? `<h3 class="news-related-heading">${payload.tema?.toLowerCase() === "latest" ? "Mais notícias" : "Outras notícias relacionadas"}</h3><div class="news-story-list">${articleCards}</div>` : ""}` : emptyMessage}<details class="news-provider-details" ${uniqueArticles.length ? "" : "open"}><summary>Estado das fontes de notícias</summary><div class="news-provider-statuses">${statusCards}</div><button class="secondary-button" type="button" data-action="diagnose-news">Diagnosticar ligacao das fontes</button><div class="news-diagnostic-results" aria-live="polite"></div></details>`;
 }
 
 function newsDateTimestamp(value) {
@@ -1613,6 +1648,7 @@ async function performNewsSearch(query, country = "ao", forceRefresh = false, id
     if (refreshTime) refreshTime.textContent = `Consultado às ${new Date().toLocaleTimeString(getDateLocale(), { hour: "2-digit", minute: "2-digit" })}`;
     const allArticles = Object.values(payload.provedores || {}).flatMap((provider) => provider.artigos || []);
     const count = new Set(allArticles.map((article) => article.url)).size;
+    addHistoryActivity("news-search", query, `${count} notícia(s) encontradas`);
     notifyNewArticles([...new Map(allArticles.map((article) => [article.url, article])).values()], query, cacheKey);
     if (aiButton && aiOutput) {
       if (count) {
