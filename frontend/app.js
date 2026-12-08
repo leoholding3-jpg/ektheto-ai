@@ -676,7 +676,7 @@ const VIDEO_LINKS_KEY = "ektheto-video-links";
 const NEWS_NOTIFICATIONS_KEY = "ektheto-news-notifications";
 const NEWS_SEEN_ARTICLES_KEY = "ektheto-news-seen-articles-v1";
 const NEWS_ALERTS_ENABLED_KEY = "ektheto-news-alerts-enabled";
-const INTERACTIVE_TUTORIAL_KEY = "ektheto-interactive-tutorial-deepfake-v7";
+const INTERACTIVE_TUTORIAL_KEY = "ektheto-interactive-tutorial-deepfake-v8";
 const LANGUAGE_OPTIONS = ["Português", "English", "Español"];
 const SEARCH_LANGUAGE_CODES = { Português: "pt", English: "en", Español: "es" };
 const NEWS_TOPIC_QUERIES = {
@@ -816,11 +816,7 @@ function showApp(route = "analisar") {
   renderPage(route);
 }
 
-document.querySelector("[data-onboarding='1']").addEventListener("click", () => {
-  safeStorageSet(sessionStorage, "ektheto-onboarded-deepfake-v7", "true");
-  safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "seen");
-  showApp("analisar");
-});
+document.querySelector("[data-onboarding='1']").addEventListener("click", () => {   showSlide(0); });
 document.querySelector("#onboarding-skip").addEventListener("click", () => {
   safeStorageSet(localStorage, INTERACTIVE_TUTORIAL_KEY, "");
   safeStorageSet(sessionStorage, "ektheto-onboarded-deepfake-v7", "true");
